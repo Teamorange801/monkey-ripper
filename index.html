@@ -406,7 +406,7 @@
   <div class="controls-card">
     <div class="search-row">
       <button id="searchBtn">🔍 SEARCH FOR MONKEYS!<small>FREE · TAKES ~3 SECONDS · ROLL A RANDOM MONKEY</small></button>
-      <div class="tip-box" id="tipBox">🖤 <b>First person. Black room. One monkey.</b> Hit SEARCH — he'll be dragged in under the bulb. <b>Grab him</b> (button or click him), then <b>drag his arm/head</b> with your mouse/finger to rip it off… or <b>knock him out</b>, or rip an arm and <b>let him run away</b>. Grab his arm and wave him around by it — pull and it stretches like cheese before snapping off. Tap him to stab, drag your weapon onto him, and tap dropped weapons to pick them up.</div>
+      <div class="tip-box" id="tipBox">🖤 <b>First person. Black room. One monkey.</b> Hit SEARCH — he'll be dragged in under the bulb. <b>Grab him</b> (button or click him), then <b>drag his arm/head</b> with your mouse/finger to rip it off… or <b>knock him out</b>, or rip an arm and <b>let him run away</b>. Grab his arm or head and pull — his body stays planted while it stretches like cheese before snapping off. Tap him to stab, drag your weapon onto him, and tap dropped weapons to pick them up.</div>
     </div>
     <div class="fight-controls hidden" id="fightControls">
       <button class="fbtn catch" id="catchBtn">✋ CATCH HIM!<small>grab him so he can't fight back</small></button>
@@ -464,7 +464,7 @@
     <summary>❓ How to play (read me, monster)</summary>
     <p><b>1. SEARCH</b> — You're in a pitch-black room, staring at the monkey face-to-face (you grab, drag and throw him with your cursor — he's a floppy ragdoll). Press SEARCH: after ~3 seconds a random monkey gets dragged in under the hanging bulb: <b>Common</b> green gremlins, sunglasses <b>Bruh Monkeys</b>, <b>Knife Kevin</b>, a <b>Golden Monkey</b> stuffed with coins, <b>Chainsaw Chowy</b>, the <b>Shadow Ripmonkey</b>, and <b>KING BANANAS</b>.</p>
     <p><b>2. TALK</b> — Monkeys have personalities and they talk! Cowards beg (“Please let me live!”), greedy ones offer money (“Do you want money?”), tough ones brag — until you start ripping. Listen to what they say as they get hurt.</p>
-    <p><b>3. CATCH, RIP, KNOCK OUT…</b> — Press <b>✋ CATCH HIM</b> (or click him) to grab him with your fingers: while held he can't fight back, but he struggles more with every move until he breaks free. While holding him, <b>DRAG</b> his arm or head away with your mouse/finger to tear it off — or use the buttons to <b>RIP</b> arms (trophy coins + cripples him) or try the brutal <b>HEAD RIP</b> (failed attempts get you thumped). Prefer mercy? <b>💫 KNOCK OUT</b> loots his stash while he lives, and after ripping an arm off you can <b>🏃 let him run away</b> one-armed. Drag his body to <b>THROW him</b> around the room — he's a ragdoll with bendy jointed arms, and hard landings bounce and damage him. Grab an <b>arm</b> and wave him around by it — pull hard and the arm stretches like cheese before it SNAPS off. <b>Tap him</b> to stab that exact spot with your weapon (a wound mark stays!), or <b>drag your weapon</b> (bottom-right) onto him to stab at speed. Ripped-off arms drop their <b>weapons on the floor — tap them to pick them up</b>. Every hit grows the <b>cranberry juice pool</b>. 🩸</p>
+    <p><b>3. CATCH, RIP, KNOCK OUT…</b> — Press <b>✋ CATCH HIM</b> (or click him) to grab him with your fingers: while held he can't fight back, but he struggles more with every move until he breaks free. While holding him, <b>DRAG</b> his arm or head away with your mouse/finger to tear it off — or use the buttons to <b>RIP</b> arms (trophy coins + cripples him) or try the brutal <b>HEAD RIP</b> (failed attempts get you thumped). Prefer mercy? <b>💫 KNOCK OUT</b> loots his stash while he lives, and after ripping an arm off you can <b>🏃 let him run away</b> one-armed. Drag his body to <b>THROW him</b> around the room — he's a ragdoll with bendy jointed arms, and hard landings bounce and damage him. Grab an <b>arm or his head</b>: his body stays planted while you pull — the limb/neck stretches like cheese until it SNAPS off. (Grabbing his body still throws him around.) <b>Tap him</b> to stab that exact spot with your weapon (a wound mark stays!), or <b>drag your weapon</b> (bottom-right) onto him to stab at speed. Ripped-off arms drop their <b>weapons on the floor — tap them to pick them up</b>. Every hit grows the <b>cranberry juice pool</b>. 🩸</p>
     <p><b>4. SPARE?</b> — You can <b>spare</b> any monkey to take his money and let him hop away. Hurting him first makes him pay MORE. Or kill him for the full payout + his weapon drop.</p>
     <p><b>5. SUMMON</b> — Spend coins in the <b>Weapon Portal</b> and <b>Monster Portal</b> to roll for gear: sickles, katanas, chainsaws, the legendary <b>Cranberry Cannon</b>, plus your own army of mini-monsters.</p>
     <p><b>6. DON'T DIE</b> — Monkeys fight back with their own weapons (yes, some have chainsaws). Eat bananas to heal. If you get knocked out, you wake up poorer. <b>Tip:</b> press <b>SPACE</b> to attack / search.</p>
@@ -828,6 +828,16 @@ function setExpression(mode){
   }
   monkeyWrap.classList.toggle("scared-shake", mode==="scared" || mode==="scream");
 }
+/* monkey voices: little synth squeaks while he talks (per personality) */
+const VOICE_BASE = {Coward:1150, Brave:750, Greedy:950, Gangster:820, Royal:500, Chaos:1000};
+function voiceBlip(personality, expr){
+  if(!S.sound) return;
+  let base = (VOICE_BASE[personality]||900) * randFloat(0.85, 1.25);
+  if(expr==="dead") base *= 0.45;
+  else if(expr==="scream") base *= 1.3;
+  tone(base, base*randFloat(0.55,0.75), 0.07, "sawtooth", 0.08);
+  if(Math.random() < 0.4) tone(base*1.8, base*1.2, 0.05, "triangle", 0.05, 0.03);
+}
 function say(text, expr){
   if(!M) return;
   $("speech").classList.remove("hidden");
@@ -839,6 +849,7 @@ function say(text, expr){
   let i = 0;
   speechTimer = setInterval(()=>{
     el.textContent = text.slice(0, ++i);
+    if(M && i%2 === 0) voiceBlip(M.personality, expr);
     if(i >= text.length){ clearInterval(speechTimer); el.classList.remove("typing"); }
   }, 16);
 }
@@ -1067,7 +1078,8 @@ function buildMonkeySVG(m){
 
 /* ---------------- RAGDOLL PHYSICS (sandbox body) ---------------- */
 let phys = null, physEl = null, rafId = null, lastFrame = 0, lastThud = 0, badgeShown = null;
-let holdArm = null; // set while you're dangling him by one arm
+let holdArm = null; // set while you're pulling one arm
+let holdHead = null; // set while you're pulling his head
 function initPhysics(){
   phys = {x:0, y:-230, vx:0, vy:3, rot:-7, vr:0, noFallUntil: performance.now()+2800};
   M.limbs = {aL:-8,vL:0,aLL:14,vLL:0,aR:10,vR:0,aRL:-16,vRL:0,aH:-4,vH:0,
@@ -1127,11 +1139,11 @@ function updateLimbs(now, dt){
   if(foreL) foreL.setAttribute("transform", `rotate(${L.aLL.toFixed(2)} 98 352)`);
   if(armR) armR.setAttribute("transform", `rotate(${L.aR.toFixed(2)} 278 278)`);
   if(foreR) foreR.setAttribute("transform", `rotate(${L.aRL.toFixed(2)} 330 340)`);
+  if(M.headOff && !holdHead){ M.headOff.x *= Math.pow(0.8, dt); M.headOff.y *= Math.pow(0.8, dt); }
   if(head && !M.headRipped){
     let ht = `rotate(${L.aH.toFixed(2)} 210 226)`;
-    if(dragState && dragState.type==="head"){
-      const hx = clamp(dragState.dx*0.10,-24,24), hy = clamp(dragState.dy*0.10,-24,24);
-      ht = `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) ` + ht;
+    if(M.headOff && (Math.abs(M.headOff.x) > 0.3 || Math.abs(M.headOff.y) > 0.3)){
+      ht = `translate(${M.headOff.x.toFixed(1)} ${M.headOff.y.toFixed(1)}) ` + ht;
     }
     head.setAttribute("transform", ht);
   }
@@ -1171,21 +1183,12 @@ function armHoldPhysics(now, dt){
   const stageW = stageEl.offsetWidth, stageH = stageEl.offsetHeight;
   const wrapW = monkeyWrap.offsetWidth || 340, wrapH = monkeyWrap.offsetHeight || 410;
   const scale = wrapW/420;
-  // body pendulum: rotation chases cursor velocity, settles when still
-  const rotTarget = clamp(holdArm.vx*0.55, -30, 30);
-  P.vr = (P.vr + (rotTarget-P.rot)*0.025*dt) * Math.pow(0.94, dt);
+  // BODY STAYS PLANTED where you grabbed him — only the arm stretches (cheese pull!)
+  P.x = holdArm.startPhys.x; P.y = holdArm.startPhys.y;
+  P.vx = 0; P.vy = 0;
+  P.vr = (P.vr + (0-P.rot)*0.06*dt) * Math.pow(0.9, dt);
   P.rot += P.vr*dt;
-  // body follows the cursor's displacement from the grab point, with laggy swing.
-  // Fast flicks outrun the body -> the arm stretches (cheese) -> SNAP.
-  const liftX = holdArm.cx - holdArm.homeWrist.x;
-  const liftY = holdArm.cy - holdArm.homeWrist.y;
-  const maxX = Math.max(40, (stageW-wrapW)/2 - 6);
-  const desX = clamp(holdArm.startPhys.x + liftX*0.85, -maxX, maxX);
-  const desY = Math.min(30, holdArm.startPhys.y + liftY*0.85);
-  const ox = P.x, oy = P.y;
-  const kk = Math.min(1, 0.35*dt); // tight follow: gentle moves barely stretch, flicks spike it
-  P.x += (desX-P.x)*kk; P.y += (desY-P.y)*kk;
-  P.vx = (P.x-ox)/dt; P.vy = (P.y-oy)/dt;
+  if(Math.abs(P.rot) < 0.05) P.rot = 0;
   // 2-bone IK: put the wrist exactly on the cursor (arm stretches past its length = cheese)
   const svg = physEl ? physEl.querySelector("svg") : null;
   if(!svg || !L) return;
@@ -1229,6 +1232,83 @@ function armHoldPhysics(now, dt){
     holdArm.highSince = 0;
   }
 }
+/* ---- pulling his head: body planted, neck stretches like cheese ---- */
+function headHoldPhysics(now, dt){
+  const P = phys;
+  P.x = holdHead.anchor.x; P.y = holdHead.anchor.y;
+  P.vx = 0; P.vy = 0;
+  P.vr = (P.vr + (0-P.rot)*0.06*dt) * Math.pow(0.9, dt);
+  P.rot += P.vr*dt;
+  if(Math.abs(P.rot) < 0.05) P.rot = 0;
+  const svg = physEl ? physEl.querySelector("svg") : null;
+  if(!svg || !M.headOff) return;
+  let T = {x:210, y:128};
+  try{
+    const pt = svg.createSVGPoint();
+    pt.x = holdHead.clientX; pt.y = holdHead.clientY;
+    T = pt.matrixTransform(svg.getScreenCTM().inverse());
+  }catch(e){}
+  let ox = (T.x - holdHead.grabLocal.x)*0.55;
+  let oy = (T.y - holdHead.grabLocal.y)*0.55;
+  const olen = Math.hypot(ox,oy) || 0.001;
+  const maxOff = 96;
+  if(olen > maxOff){ ox *= maxOff/olen; oy *= maxOff/olen; }
+  const k = Math.min(1, 0.45*dt);
+  M.headOff.x += (ox - M.headOff.x)*k;
+  M.headOff.y += (oy - M.headOff.y)*k;
+  const offLen = Math.hypot(M.headOff.x, M.headOff.y);
+  const cheese = offLen/62;
+  holdHead.cheese = cheese;
+  drawCheese({x:210+M.headOff.x, y:226+M.headOff.y}, {x:210, y:240}, Math.min(cheese, 1.5));
+  $("tearFill").style.width = clamp((cheese-0.15)/1.1*100, 0, 100) + "%";
+  if(cheese > 1.18 && !holdHead.said2){ holdHead.said2 = true; say("STOP— MY HEAD'S GONNA—!!", "scream"); sfx.scream(); }
+  else if(cheese > 0.85 && !holdHead.said1){ holdHead.said1 = true; say("MY HEAD IS STRETCHING!! OW OW!!", "scared"); }
+  if(cheese >= 1.42 && !holdHead.snapping){
+    if(!holdHead.highSince) holdHead.highSince = now;
+    if(cheese >= 1.62 || now - holdHead.highSince > 130){ holdHead.snapping = true; setTimeout(()=>{ if(holdHead) endHeadHold(); }, 50); }
+  }else if(cheese < 1.2){
+    holdHead.highSince = 0;
+  }
+}
+async function endHeadHold(){
+  const h = holdHead; holdHead = null;
+  stageEl.classList.remove("dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.style.cursor = "";
+  clearCheese();
+  const heldMs = performance.now() - h.t0;
+  const moved = Math.hypot(h.cx-h.sx, h.cy-h.sy);
+  if(heldMs < 220 && moved < 24){
+    doStabAt(h.clientX, h.clientY, {kind:"head"}, 0);
+    return;
+  }
+  if(h.cheese >= 1.42){
+    sfx.headRip(); sfx.scream();
+    const c = centerOf(monkeyWrap);
+    floater("🧀 HEAD SNAP!", c.x, c.y-70, "#fde047");
+    burstAt(c.x, c.y, ["🩸","🧀","●"], 18);
+    stageShake();
+    limbFlail(14);
+    log(`🧀 <b>CHEESE PULL!</b> You stretched his neck until his head <b>SNAPPED</b> clean off!`, "bad");
+    await killMonkey("head");
+    renderControls();
+    return;
+  }
+  if(h.cheese >= 1.05){
+    const bonus = Math.round((h.cheese-1.05)*160);
+    log(`🧀 His head stretches like cheese in your grip… <b>FINAL PULL +${bonus}%!</b>`, "sys");
+    await doRipHead(bonus);
+    return;
+  }
+  if(heldMs > 500) say("Ow— my neck!! Don't do that again!", "hurt");
+}
+function cancelHeadHold(){
+  holdHead = null;
+  stageEl.classList.remove("dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.style.cursor = "";
+  clearCheese();
+}
 function stepPhysics(now){
   rafId = requestAnimationFrame(stepPhysics);
   if(!phys || !M || !physEl){ lastFrame = now; return; }
@@ -1239,6 +1319,8 @@ function stepPhysics(now){
   const monW = monkeyWrap.offsetWidth || 340;
   if(holdArm){
     armHoldPhysics(now, dt);
+  }else if(holdHead){
+    headHoldPhysics(now, dt);
   }else if(dragState){
     const tx = (dragState.sx||0) + dragState.dx*0.55;
     const ty = (dragState.sy||0) + dragState.dy*0.55;
@@ -1515,7 +1597,7 @@ function rollMonkeyTemplate(){
 function spawnMonkey(t){
   M = Object.assign({}, t, {
     maxHp: t.hp, hp: t.hp, dead:false, ko:false,
-    caught:false, struggle:0,
+    caught:false, struggle:0, headOff:{x:0,y:0},
     struggleRate: t.rarity==="legendary"?42 : t.rarity==="epic"?34 : t.rarity==="rare"?28 : 24,
     arms:{L:true, R:true}
   });
@@ -2053,14 +2135,14 @@ async function doRipArm(side){
   }
   actionBusy=false; renderControls();
 }
-async function doRipHead(){
+async function doRipHead(cheeseBonus){
   if(!M || M.dead || actionBusy) return;
   actionBusy = true; renderControls();
   log(`💀 You lunge for ${M.name}'s HEAD…`, "sys");
   say(pick((LINES[M.personality]||LINES.Coward).preHead), "scream");
   playerLunge(true);
   await sleep(700);
-  const chance = headChance();
+  const chance = clamp(headChance() + (cheeseBonus||0), 5, 97);
   if(Math.random()*100 < chance){
     sfx.headRip();
     const died = await killMonkey("head");
@@ -2395,6 +2477,30 @@ monkeyWrap.addEventListener("pointerdown", e=>{
     return;
   }
   instantCatch();
+  if(type === "head"){
+    const sr = stageEl.getBoundingClientRect();
+    let grabLocal = {x:210, y:128};
+    try{
+      const svgEl = physEl && physEl.querySelector("svg");
+      if(svgEl){
+        const pt = svgEl.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        grabLocal = pt.matrixTransform(svgEl.getScreenCTM().inverse());
+      }
+    }catch(err){}
+    holdHead = {clientX:e.clientX, clientY:e.clientY,
+      cx:e.clientX-sr.left, cy:e.clientY-sr.top, sx:e.clientX-sr.left, sy:e.clientY-sr.top,
+      lx:e.clientX, ly:e.clientY, lt:performance.now(), t0:performance.now(), vx:0, vy:0,
+      grabLocal, anchor:{x:phys?phys.x:0, y:phys?phys.y:0},
+      cheese:0, said1:false, said2:false, snapping:false, highSince:0};
+    $("tearMeter").classList.remove("hidden");
+    $("tearLabel").textContent = "🧀 GRABBED HIS HEAD — pull it off like cheese!";
+    $("tearFill").style.width = "0%";
+    stageEl.classList.add("dragging");
+    monkeyWrap.style.cursor = "grabbing";
+    setExpression("scared");
+    e.preventDefault();
+    return;
+  }
   dragState = {x:e.clientX, y:e.clientY, dx:0, dy:0, type, side,
     sx: phys?phys.x:0, sy: phys?phys.y:0, lx:e.clientX, ly:e.clientY, lt:performance.now(), t0:performance.now(), vx:0, vy:0};
   suppressClick = false;
@@ -2406,6 +2512,17 @@ monkeyWrap.addEventListener("pointerdown", e=>{
   e.preventDefault();
 });
 window.addEventListener("pointermove", e=>{
+  if(holdHead){
+    const sr = stageEl.getBoundingClientRect();
+    const now = performance.now(), dtms = Math.max(1, now - holdHead.lt);
+    holdHead.vx = clamp((e.clientX - holdHead.lx)/dtms*16.7, -30, 30);
+    holdHead.vy = clamp((e.clientY - holdHead.ly)/dtms*16.7, -30, 30);
+    holdHead.lx = e.clientX; holdHead.ly = e.clientY; holdHead.lt = now;
+    holdHead.clientX = e.clientX; holdHead.clientY = e.clientY;
+    holdHead.cx = e.clientX - sr.left; holdHead.cy = e.clientY - sr.top;
+    suppressClick = true;
+    return;
+  }
   if(holdArm){
     const sr = stageEl.getBoundingClientRect();
     const now = performance.now(), dtms = Math.max(1, now - holdArm.lt);
@@ -2521,10 +2638,11 @@ window.addEventListener("pointerup", e=>{
     }
     return;
   }
+  if(holdHead){ endHeadHold(); return; }
   if(holdArm){ endArmHold(); return; }
   endDrag(true);
 });
-window.addEventListener("pointercancel", ()=>{ if(holdArm) cancelArmHold(); endDrag(false); });
+window.addEventListener("pointercancel", ()=>{ if(holdHead) cancelHeadHold(); if(holdArm) cancelArmHold(); endDrag(false); });
 monkeyWrap.addEventListener("click", e=>{
   if(suppressClick){ suppressClick = false; return; }
   if(!M || M.dead || actionBusy) return;
