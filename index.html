@@ -684,7 +684,11 @@ const stageEl = $("stage"), fxEl = $("stageFx"), monkeyWrap = $("monkeyWrap");
 
 /* ---------------- SOUND (tiny synth) ---------------- */
 let actx = null;
-function ensureAudio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx && actx.state==="suspended") actx.resume(); }
+function ensureAudio(){
+  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(actx && actx.state==="suspended") actx.resume();
+  try{ if("speechSynthesis" in window) speechSynthesis.resume(); }catch(e){}
+}
 function tone(f0,f1,dur,type,vol,delay=0){
   if(!S.sound) return; ensureAudio(); if(!actx) return;
   const t = actx.currentTime + delay;
@@ -828,7 +832,43 @@ function setExpression(mode){
   }
   monkeyWrap.classList.toggle("scared-shake", mode==="scared" || mode==="scream");
 }
-/* monkey voices: little synth squeaks while he talks (per personality) */
+/* real text-to-speech: he actually SPEAKS his lines (pitch/rate per personality) */
+let cachedVoice = null;
+function pickVoice(){
+  try{
+    const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    if(cachedVoice && voices.includes(cachedVoice)) return cachedVoice;
+    cachedVoice = voices.find(v=>/^en[-_]/i.test(v.lang)) || voices[0] || null;
+    return cachedVoice;
+  }catch(e){ return null; }
+}
+if("speechSynthesis" in window){
+  try{
+    speechSynthesis.onvoiceschanged = ()=>{ cachedVoice = null; pickVoice(); };
+    pickVoice();
+  }catch(e){}
+}
+const TTS_STYLE = {
+  Coward:{pitch:1.8, rate:1.15}, Brave:{pitch:1.25, rate:1.0}, Greedy:{pitch:1.6, rate:1.12},
+  Gangster:{pitch:1.05, rate:0.95}, Royal:{pitch:0.65, rate:0.82}, Chaos:{pitch:1.7, rate:1.25}
+};
+function speakLine(text, personality, expr){
+  if(!S.sound || !("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const clean = String(text).replace(/\*/g, "").replace(/…/g, ". ").replace(/\s+/g, " ").trim();
+    if(!clean) return;
+    const u = new SpeechSynthesisUtterance(clean);
+    const st = TTS_STYLE[personality] || {pitch:1.4, rate:1.05};
+    u.pitch = clamp(st.pitch * randFloat(0.94, 1.06), 0.5, 2);
+    u.rate = st.rate;
+    if(expr==="dead"){ u.pitch *= 0.55; u.rate *= 0.7; }
+    else if(expr==="scream"){ u.pitch = clamp(u.pitch*1.25, 0.5, 2); u.rate *= 1.15; }
+    const v = pickVoice(); if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* legacy synth squeaks (kept for screams blips) */
 const VOICE_BASE = {Coward:1150, Brave:750, Greedy:950, Gangster:820, Royal:500, Chaos:1000};
 function voiceBlip(personality, expr){
   if(!S.sound) return;
@@ -843,13 +883,13 @@ function say(text, expr){
   $("speech").classList.remove("hidden");
   $("speechWho").textContent = M.name + " · " + RARITY_LABEL[M.rarity];
   if(expr) setExpression(expr);
+  speakLine(text, M.personality, expr);
   const el = $("speechText");
   el.textContent = ""; el.classList.add("typing");
   clearInterval(speechTimer);
   let i = 0;
   speechTimer = setInterval(()=>{
     el.textContent = text.slice(0, ++i);
-    if(M && i%2 === 0) voiceBlip(M.personality, expr);
     if(i >= text.length){ clearInterval(speechTimer); el.classList.remove("typing"); }
   }, 16);
 }
@@ -1183,8 +1223,9 @@ function armHoldPhysics(now, dt){
   const stageW = stageEl.offsetWidth, stageH = stageEl.offsetHeight;
   const wrapW = monkeyWrap.offsetWidth || 340, wrapH = monkeyWrap.offsetHeight || 410;
   const scale = wrapW/420;
-  // BODY STAYS PLANTED where you grabbed him — only the arm stretches (cheese pull!)
-  P.x = holdArm.startPhys.x; P.y = holdArm.startPhys.y;
+  // BODY STAYS PLANTED ON THE FLOOR — only the arm stretches (cheese pull!)
+  P.x = holdArm.startPhys.x;
+  P.y += (30 - P.y) * Math.min(1, 0.25*dt); // settle to the floor and stay there, never lifted
   P.vx = 0; P.vy = 0;
   P.vr = (P.vr + (0-P.rot)*0.06*dt) * Math.pow(0.9, dt);
   P.rot += P.vr*dt;
@@ -1235,7 +1276,8 @@ function armHoldPhysics(now, dt){
 /* ---- pulling his head: body planted, neck stretches like cheese ---- */
 function headHoldPhysics(now, dt){
   const P = phys;
-  P.x = holdHead.anchor.x; P.y = holdHead.anchor.y;
+  P.x = holdHead.anchor.x;
+  P.y += (30 - P.y) * Math.min(1, 0.25*dt); // body stays planted on the floor — only the head stretches
   P.vx = 0; P.vy = 0;
   P.vr = (P.vr + (0-P.rot)*0.06*dt) * Math.pow(0.9, dt);
   P.rot += P.vr*dt;
@@ -2432,7 +2474,7 @@ $("pullWeapon1").addEventListener("click", ()=>doPull("weapon",1));
 $("pullWeapon10").addEventListener("click", ()=>doPull("weapon",10));
 $("pullMonster1").addEventListener("click", ()=>doPull("monster",1));
 $("pullMonster10").addEventListener("click", ()=>doPull("monster",10));
-$("soundBtn").addEventListener("click", ()=>{ S.sound=!S.sound; save(); renderHUD(); if(S.sound) sfx.coin(); });
+$("soundBtn").addEventListener("click", ()=>{ S.sound=!S.sound; save(); renderHUD(); if(S.sound) sfx.coin(); else { try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} } });
 $("resetBtn").addEventListener("click", ()=>{
   if(confirm("Reset EVERYTHING? Coins, weapons, monsters, rips… all gone. The monkeys win.")){
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
