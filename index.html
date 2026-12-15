@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monkey Ripper! — Monster's Banana Hunt</title>
+<style>
+  :root{
+    --bg:#0d1b2e; --panel:#16273f; --panel2:#1c3252; --line:#2d4a73;
+    --text:#eaf2ff; --muted:#9db4d4; --gold:#fbbf24; --green:#4ade80;
+    --red:#ef4444; --purple:#a855f7; --orange:#fb923c;
+    --r-common:#aab7c4; --r-uncommon:#4ade80; --r-rare:#38bdf8; --r-epic:#c084fc; --r-legendary:#fbbf24;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; color:var(--text);
+    background:
+      radial-gradient(900px 500px at 20% -5%, #26497a55, transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, #2e7d3255, transparent 55%),
+      linear-gradient(180deg,#0d1b2e,#0a1424 60%,#081020);
+    min-height:100vh;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:0 14px 40px}
+  button{font-family:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(8px);
+    background:rgba(13,27,46,.88);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1280px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{font-size:26px;font-weight:900;letter-spacing:.5px;line-height:1}
+  .logo .grad{background:linear-gradient(90deg,#7ddf4e,#fbbf24,#fb923c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo small{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:2px;margin-top:3px}
+  .hud{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+  .pill{background:#0f2040;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;white-space:nowrap}
+  .pill.coins{border-color:#92600a;background:#3a2a05;color:#ffd76a}
+  .pill small{color:var(--muted);font-weight:700}
+  .icon-btn{background:#0f2040;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-weight:800;cursor:pointer;font-size:14px}
+  .icon-btn:hover{background:#17305c}
+  .icon-btn.danger:hover{background:#4a1212;border-color:#7f1d1d}
+
+  /* ---------- stage ---------- */
+  .stage-card{margin-top:16px;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 #ffffff18}
+  .stage{position:relative;height:min(64vh,560px);min-height:440px;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,225,140,.14) 0 140px, transparent 330px),
+      radial-gradient(circle at 50% 42%, #232028 0%, #121116 46%, #050506 78%, #000 100%),
+      linear-gradient(90deg,#000 0%,#17151b 22%,#050506 50%,#17151b 78%,#000 100%)}
+  .stage.shake{animation:shk .35s}
+  @keyframes shk{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+  .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 150px 46px #000;z-index:3;pointer-events:none}
+  .moon,.jungle,.vines{display:none}
+  .light-cone{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(720px,88vw);height:84%;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,240,170,.20),rgba(255,240,170,.05) 55%,transparent 78%);
+    clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(4px)}
+  .bulb-wrap{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+  .bulb-cord{width:3px;height:54px;background:#000;box-shadow:1px 0 0 #333}
+  .bulb{width:27px;height:27px;margin-top:-3px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#fffbe8,#ffe98a 45%,#f5b921 75%,#b45309);box-shadow:0 0 36px 12px rgba(255,214,90,.45)}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:104px;
+    background:repeating-linear-gradient(90deg,#1a171e 0 84px,#100e13 84px 88px),linear-gradient(180deg,#221e26,#0a090c 80%);
+    border-top:2px solid #3a3642}
+  .ground::after{content:""}
+
+  .hud-card{position:absolute;top:12px;z-index:12;background:rgba(8,17,34,.82);border:1px solid #ffffff2b;
+    border-radius:14px;padding:9px 12px;min-width:205px;backdrop-filter:blur(4px)}
+  .hud-card .who{font-weight:900;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+  .hud-card .bar{height:13px;border-radius:999px;background:#0a1526;border:1px solid #ffffff33;margin-top:6px;overflow:hidden}
+  .hud-card .fill{height:100%;border-radius:999px;transition:width .35s}
+  .hud-card .sub{font-size:11px;color:var(--muted);font-weight:700;margin-top:4px}
+  #playerHud{left:12px}
+  #playerHud .fill{background:linear-gradient(90deg,#a855f7,#ec4899)}
+  #monkeyHud{right:12px;text-align:right}
+  #monkeyHud .fill{background:linear-gradient(90deg,#84cc16,#eab308)}
+  .heal-btn{margin-top:7px;width:100%;background:#14532d;border:1px solid #22c55e;color:#bbf7d0;border-radius:9px;
+    padding:6px 8px;font-weight:900;cursor:pointer;font-size:13px}
+  .heal-btn:hover:not(:disabled){background:#166534}
+  .heal-btn:disabled{opacity:.4;cursor:not-allowed}
+  .rarity-tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:1px;padding:2px 8px;border-radius:999px;
+    background:var(--r,#666);color:#10131a;text-transform:uppercase}
+
+  /* player monster */
+  /* first-person monster hands (playerWrap = your POV overlay) */
+  #playerWrap{position:absolute;inset:0;z-index:7;pointer-events:none}
+  #playerWrap>svg.monster-body{display:none}
+  #playerWrap.hurt{animation:phurt .4s}
+  @keyframes phurt{0%,100%{transform:none}30%{transform:translateX(-12px) rotate(-2deg);filter:brightness(1.6) sepia(1) hue-rotate(-40deg)}}
+  /* (giant hands removed — you grab him with the cursor/finger) */
+  #monkeyPhysics{will-change:transform;width:100%}
+  #weaponBadge{position:absolute;right:4%;bottom:3%;width:150px;height:150px;display:grid;place-items:center;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));pointer-events:none;z-index:9}
+  #weaponBadge svg{width:100%;height:100%}
+  .weapon-model svg{width:96px;height:96px}
+  .slashfx.model{width:125px;height:125px}
+  .slashfx.model svg{width:100%;height:100%}
+  #weaponBadge.swing{animation:swing .45s}
+  @keyframes swing{0%{transform:rotate(-18deg)}35%{transform:rotate(55deg) translate(14px,-6px) scale(1.25)}100%{transform:rotate(-18deg)}}
+  #allyBadges{position:absolute;left:12px;bottom:252px;display:flex;flex-wrap:wrap;gap:6px;width:118px;z-index:9}
+  .ally-badge{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;position:relative;
+    background:radial-gradient(circle at 35% 30%, #ffffff33, #0b1730cc);border:2px solid var(--r,#888);
+    box-shadow:0 0 12px var(--r,#888)66;animation:bob 1.8s ease-in-out infinite}
+  .ally-badge span{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;
+    background:#000000aa;border-radius:999px;padding:1px 6px;color:#ffd76a;white-space:nowrap}
+  .ally-badge.attack{animation:allyAtk .5s}
+  @keyframes allyAtk{35%{transform:translate(46px,-14px) rotate(12deg) scale(1.3)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  /* monkey */
+  #monkeyWrap{position:absolute;left:50%;right:auto;bottom:62px;width:340px;max-width:42vw;z-index:6;
+    translate:-50% 0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  #monkeyWrap.spawn{animation:dropIn .7s cubic-bezier(.3,1.6,.4,1)}
+  @keyframes dropIn{0%{transform:translateY(-260px) rotate(-8deg) scale(.8);opacity:0}60%{transform:translateY(6px) scale(1.06,.92)}100%{transform:none;opacity:1}}
+  #monkeyWrap.idle svg{animation:idleBob 2.2s ease-in-out infinite}
+  @keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  #monkeyWrap.hit{animation:mhit .35s}
+  @keyframes mhit{0%,100%{transform:none}25%{transform:translateX(10px) rotate(3deg);filter:brightness(1.7)}55%{transform:translateX(-7px) rotate(-2deg)}}
+  #monkeyWrap.enemy-lunge{animation:elunge .5s}
+  @keyframes elunge{35%{transform:translateX(-34px) rotate(-4deg) scale(1.05)}}
+  #monkeyWrap.scared-shake svg{animation:sshake .18s infinite}
+  @keyframes sshake{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,1px)}}
+  #monkeyWrap.dead-body{animation:bodyFall 1s forwards}
+  @keyframes bodyFall{30%{transform:rotate(6deg) translateY(8px)}100%{transform:rotate(13deg) translateY(26px);opacity:.92}}
+  #monkeyWrap.ko-body{animation:koFall 1s forwards}
+  @keyframes koFall{30%{transform:rotate(-4deg) translateY(10px)}100%{transform:rotate(-8deg) translateY(22px)}}
+  #monkeyWrap.caught svg{animation:struggleShake .22s infinite}
+  @keyframes struggleShake{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(3px,-2px) rotate(1.2deg)}75%{transform:translate(-3px,1px) rotate(-1.2deg)}}
+  #monkeyWrap.flee-away{transition:transform .8s,opacity .8s;transform:translateX(72vw) rotate(10deg)!important;opacity:0}
+  #monkeyWrap svg{width:100%;height:auto;display:block;overflow:visible}
+  .limb,.mhead{cursor:grab}
+  .limb:hover,.mhead:hover{filter:brightness(1.3) drop-shadow(0 0 6px #ff000099)}
+  .click-hint{position:absolute;left:50%;translate:-50% 0;bottom:40px;width:min(560px,84vw);text-align:center;z-index:12;
+    font-size:11.5px;font-weight:800;color:#ffd76a;text-shadow:0 2px 4px #000;pointer-events:none}
+
+  /* speech bubble */
+  #speech{position:absolute;left:56%;top:46px;width:292px;max-width:52vw;z-index:14}
+  #speech .bubble{position:relative;background:#fff;color:#16233c;border-radius:18px;padding:12px 15px 13px;
+    box-shadow:0 10px 24px rgba(0,0,0,.45);border:2px solid #dbe6f7}
+  #speech .bubble::after{content:"";position:absolute;right:26px;bottom:-11px;width:20px;height:20px;background:#fff;
+    border-right:2px solid #dbe6f7;border-bottom:2px solid #dbe6f7;transform:rotate(45deg)}
+  #speech .who2{font-size:11px;font-weight:900;letter-spacing:.5px;color:#7c3aed;text-transform:uppercase;margin-bottom:4px}
+  #speechText{font-size:16px;font-weight:800;line-height:1.35;min-height:42px}
+  #speech .typing::after{content:"▌";animation:blink .7s steps(1) infinite;color:#94a3b8}
+  @keyframes blink{50%{opacity:0}}
+
+  /* blood / cranberry pool + limbs */
+  #bloodPool{position:absolute;bottom:50px;left:50%;translate:-50% 0;width:0;height:44px;z-index:4;opacity:0;transition:width .5s,opacity .5s}
+  #tearMeter{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(300px,70vw);z-index:15;text-align:center;pointer-events:none}
+  #tearLabel{font-size:14px;font-weight:900;letter-spacing:1px;color:#fecaca;text-shadow:0 2px 6px #000;margin-bottom:5px}
+  .tear-outer{height:15px;border-radius:999px;background:#1a0608;border:2px solid #7f1d1d;overflow:hidden;box-shadow:0 4px 14px #000c}
+  #tearFill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444,#991b1b);transition:width .06s linear}
+  #bloodPool .pool{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 40%, #e11d2e, #9f0714 55%, #67040d 90%);
+    border-radius:48% 52% 58% 42%/62% 58% 42% 38%;box-shadow:inset 0 3px 8px #ff6b6b66, 0 2px 6px #00000066}
+  #bloodPool .pool::before{content:"";position:absolute;left:12%;top:-8px;width:26px;height:14px;background:#b90d1d;border-radius:50%}
+  #bloodPool .pool::after{content:"";position:absolute;right:8%;bottom:-6px;width:34px;height:12px;background:#8f0a18;border-radius:50%}
+  .splat{position:absolute;background:#b90d1d;border-radius:50%;z-index:4;pointer-events:none}
+  .fallen-limb{position:absolute;bottom:52px;z-index:5;width:130px;pointer-events:none;animation:limbFall .55s cubic-bezier(.3,1.4,.4,1)}
+  @keyframes limbFall{0%{transform:translateY(-150px) rotate(-70deg);opacity:0}60%{opacity:1}100%{transform:none}}
+  .fallen-limb.flipped svg{transform:scaleX(-1)}
+
+  /* stage fx */
+  #stageFx{position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden}
+  .floater{position:absolute;font-weight:900;font-size:23px;transform:translate(-50%,-50%);white-space:nowrap;
+    text-shadow:0 2px 0 #00000088,0 0 10px #00000055;animation:floatUp 1.15s ease-out forwards}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+  .particle{position:absolute;font-size:17px;transform:translate(-50%,-50%);animation:pFly .75s ease-out forwards}
+  @keyframes pFly{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4);opacity:0}}
+  .slashfx{position:absolute;font-size:64px;transform:translate(-50%,-50%) rotate(var(--rot,0deg));animation:slashA .5s ease-out forwards;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+  @keyframes slashA{0%{opacity:0;scale:.5}30%{opacity:1;scale:1.3}100%{opacity:0;scale:1.1}}
+  #banner{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);z-index:20;text-align:center;pointer-events:none;
+    opacity:0;width:92%}
+  #banner.show{animation:bannerPop 1.9s ease-out forwards}
+  #banner .big{font-size:clamp(30px,6vw,58px);font-weight:900;letter-spacing:1px;color:#fff;
+    -webkit-text-stroke:2px #7f1d1d;text-shadow:0 5px 0 #7f1d1d,0 10px 26px #000c}
+  #banner .small{font-size:clamp(14px,2.4vw,21px);font-weight:900;color:#ffd76a;text-shadow:0 3px 8px #000d;margin-top:4px}
+  @keyframes bannerPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-4deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(1deg)}
+    20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1.02)}}
+
+  /* search overlay */
+  #searchOverlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:16;width:min(430px,90%);
+    background:rgba(8,17,34,.88);border:1px solid #ffffff36;border-radius:18px;padding:18px 20px;text-align:center;backdrop-filter:blur(5px)}
+  #searchOverlay .big-emoji{font-size:52px;animation:sniff 1s ease-in-out infinite}
+  @keyframes sniff{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+  #searchStatus{font-weight:900;font-size:17px;margin:6px 0 10px}
+  #searchBarOuter{height:16px;border-radius:999px;background:#0a1526;border:1px solid #ffffff33;overflow:hidden}
+  #searchBarFill{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#facc15);transition:width .15s linear}
+  #searchSub{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px}
+  .hidden{display:none!important}
+
+  /* ---------- controls ---------- */
+  .controls-card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:18px;padding:14px;margin-top:14px;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+  .search-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+  #searchBtn{flex:1 1 420px;border:none;cursor:pointer;border-radius:16px;padding:16px 20px;color:#14230a;
+    background:linear-gradient(180deg,#a3e635,#65a30d);font-size:24px;font-weight:900;letter-spacing:.5px;
+    box-shadow:0 6px 0 #3f6212,0 12px 24px rgba(0,0,0,.45);transition:transform .08s}
+  #searchBtn small{display:block;font-size:12px;font-weight:800;color:#3f6212;letter-spacing:1px}
+  #searchBtn:hover:not(:disabled){filter:brightness(1.07)}
+  #searchBtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #3f6212}
+  #searchBtn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+  #searchBtn.pulse{animation:pulseGlow 1.8s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 6px 0 #3f6212,0 0 0 0 #a3e63555}50%{box-shadow:0 6px 0 #3f6212,0 0 0 12px #a3e63500}}
+  .tip-box{flex:1 1 280px;background:#0f2040;border:1px dashed var(--line);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .tip-box b{color:var(--text)}
+  .fight-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:13px}
+  .fbtn{border:none;border-radius:15px;padding:12px 8px;cursor:pointer;color:#fff;font-weight:900;font-size:15.5px;line-height:1.25;
+    box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .08s;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .fbtn small{display:block;font-size:11px;font-weight:800;opacity:.88;letter-spacing:.3px}
+  .fbtn:hover:not(:disabled){filter:brightness(1.12)}
+  .fbtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .fbtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+  .fbtn.attack{background:linear-gradient(180deg,#fb923c,#ea580c)}
+  .fbtn.rip{background:linear-gradient(180deg,#f87171,#b91c1c)}
+  .fbtn.rhead{background:linear-gradient(180deg,#991b1b,#450a0a);border:2px solid #f87171}
+  .fbtn.spare{background:linear-gradient(180deg,#fde047,#d97706);color:#3a2503;text-shadow:none}
+  .fbtn.flee{background:linear-gradient(180deg,#64748b,#334155)}
+  .fbtn.catch{background:linear-gradient(180deg,#d8b4fe,#7e22ce)}
+  .fbtn.catch.held{background:linear-gradient(180deg,#f0abfc,#a21caf)}
+  .fbtn.ko{background:linear-gradient(180deg,#818cf8,#3730a3)}
+  .fight-label{font-size:12px;font-weight:900;letter-spacing:2px;color:#fca5a5;margin-top:4px}
+
+  /* ---------- panels ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:16px}
+  .panel h2{margin:0 0 4px;font-size:20px}
+  .panel .sub{color:var(--muted);font-size:13px;font-weight:700;line-height:1.45}
+  .portal-mini{font-size:44px;text-align:center;margin:8px 0 2px;animation:bob 2s ease-in-out infinite}
+  .pull-row{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+  .pull-btn{flex:1;border:none;border-radius:13px;padding:13px 10px;font-weight:900;font-size:16px;cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.45);transition:transform .08s;color:#fff}
+  .pull-btn:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+  .pull-btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.6)}
+  .pull-btn.weapon{background:linear-gradient(180deg,#38bdf8,#0369a1)}
+  .pull-btn.monster{background:linear-gradient(180deg,#c084fc,#7e22ce)}
+  .pull-btn.gold{background:linear-gradient(180deg,#fbbf24,#b45309);color:#2e1c00}
+  .pull-btn small{display:block;font-size:11px;font-weight:800;opacity:.9}
+  .odds{font-size:12.5px;color:var(--muted);line-height:1.7;font-weight:700}
+  .odds b{color:var(--text)}
+  .pity{font-size:12px;font-weight:900;color:#f0abfc;margin-top:6px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .card{background:#0f2040;border:2px solid var(--r,#445);border-radius:14px;padding:11px 10px;text-align:center;position:relative;
+    box-shadow:0 0 14px color-mix(in srgb, var(--r) 25%, transparent)}
+  .card .ic{font-size:40px;line-height:1.15}
+  .card .nm{font-weight:900;font-size:14.5px;margin-top:3px;line-height:1.2}
+  .card .stats{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.5;margin-top:3px}
+  .card .rarr{position:absolute;top:7px;left:7px;font-size:9px;font-weight:900;letter-spacing:.5px;background:var(--r);color:#10131a;
+    border-radius:999px;padding:2px 7px;text-transform:uppercase}
+  .card button{margin-top:8px;width:100%;border:none;border-radius:9px;padding:7px 6px;font-weight:900;font-size:12.5px;cursor:pointer;
+    background:#1e3a66;color:var(--text)}
+  .card button:hover:not(:disabled){background:#2a4f88}
+  .card button:disabled{opacity:.45;cursor:not-allowed}
+  .card button.equipped{background:#65a30d;color:#0f1f04}
+  .card.locked{opacity:.55;filter:grayscale(.75)}
+  .card.locked .nm{color:var(--muted)}
+  .lvl-badge{display:inline-block;background:#3b0764;color:#e9d5ff;border:1px solid #a855f7;border-radius:999px;
+    font-size:10.5px;font-weight:900;padding:1px 8px;margin-top:4px}
+
+  /* battle log */
+  #logPanel{margin-top:14px}
+  #battleLog{height:150px;overflow-y:auto;background:#0a1628;border:1px solid var(--line);border-radius:12px;padding:10px 13px;
+    font-size:13.5px;line-height:1.55;font-weight:600}
+  #battleLog .le{border-bottom:1px dashed #ffffff10;padding:2px 0}
+  #battleLog .good{color:#86efac}#battleLog .bad{color:#fca5a5}#battleLog .gold{color:#fcd34d}#battleLog .sys{color:#93c5fd}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(4,8,18,.82);backdrop-filter:blur(4px)}
+  .modal-card{background:linear-gradient(180deg,#22395e,#131f36);border:2px solid #fbbf24;border-radius:24px;
+    padding:26px 22px;max-width:760px;width:100%;max-height:92vh;overflow-y:auto;text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 44px #fbbf2433}
+  #portal{width:185px;height:185px;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;font-size:84px;
+    background:conic-gradient(from 0deg,#f43f5e,#f59e0b,#84cc16,#06b6d4,#8b5cf6,#f43f5e);
+    animation:spin 2.6s linear infinite;box-shadow:0 0 50px #8b5cf688, inset 0 0 30px #0008}
+  #portal .inner{width:138px;height:138px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#31497a,#0d1b33);
+    display:grid;place-items:center;animation:spinR 2.6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinR{to{transform:rotate(-360deg)}}
+  #summonStatus{font-size:24px;font-weight:900;letter-spacing:2px}
+  #summonNameRoll{font-size:17px;font-weight:900;color:#ffd76a;min-height:24px;margin-top:3px}
+  #summonResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-top:14px}
+  #summonResults .card{animation:revealCard .6s cubic-bezier(.3,1.5,.4,1) backwards}
+  @keyframes revealCard{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+  #summonResults .card.legendary,#summonResults .card.epic{animation:revealCard .6s cubic-bezier(.3,1.5,.4,1) backwards, glowPulse 1s ease-in-out .6s infinite alternate}
+  @keyframes glowPulse{from{box-shadow:0 0 10px var(--r)}to{box-shadow:0 0 34px var(--r)}}
+  .big-ok{margin-top:18px;border:none;border-radius:14px;padding:14px 44px;font-size:20px;font-weight:900;cursor:pointer;
+    background:linear-gradient(180deg,#fde047,#d97706);color:#2e1c00;box-shadow:0 5px 0 #92400e}
+  .big-ok:active{transform:translateY(4px);box-shadow:none}
+  .death-title{font-size:36px;font-weight:900;color:#fca5a5}
+  .flashy{animation:flashy .5s 3}
+  @keyframes flashy{50%{background:#7f1d1d}}
+
+  details.howto{margin-top:14px;background:#0f2040;border:1px solid var(--line);border-radius:14px;padding:11px 15px}
+  details.howto summary{font-weight:900;cursor:pointer;font-size:15px}
+  details.howto p,details.howto li{font-size:13.5px;color:var(--muted);line-height:1.55;font-weight:600}
+  details.howto b{color:var(--text)}
+  footer{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin-top:22px;line-height:1.6}
+
+  @media (max-width:900px){
+    .grid2{grid-template-columns:1fr}
+    .fight-controls{grid-template-columns:repeat(4,1fr)}
+    #speech{left:auto;top:92px;right:8px;width:250px}
+    .stage{min-height:500px}
+  }
+  @media (max-width:560px){
+    .fight-controls{grid-template-columns:repeat(2,1fr)}
+    #monkeyWrap{width:54vw}
+    .hud-card{min-width:158px;padding:7px 9px}
+    .logo{font-size:21px}
+    #speech{left:auto;right:6px;top:124px;width:215px}
+    #speechText{font-size:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">👹🐒 <span class="grad">MONKEY RIPPER!</span><small>MONSTER'S BANANA HUNT</small></div>
+    <div class="hud">
+      <div class="pill coins">🪙 <span id="hudCoins">0</span></div>
+      <div class="pill">💀 <span id="hudKills">0</span> <small>ripped</small></div>
+      <div class="pill">🦾 <span id="hudRips">0</span> <small>rips</small></div>
+      <div class="pill">❤️ <span id="hudSpared">0</span> <small>spared</small></div>
+      <div class="pill">⭐ Lv <span id="hudLevel">1</span></div>
+      <button class="icon-btn" id="soundBtn" title="Toggle sound">🔊</button>
+      <button class="icon-btn danger" id="resetBtn" title="Reset save">↺</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= STAGE ================= -->
+  <div class="stage-card">
+    <div class="stage" id="stage">
+      <div class="moon"></div>
+      <div class="vines"><span>🍃🌿</span><span>🌿🍃</span><span>🍃🌿</span><span>🌿🍃</span></div>
+      <div class="jungle"><span>🌴</span><span>🌲</span><span>🌴</span><span>🌲</span><span>🌴</span></div>
+      <div class="bulb-wrap"><div class="bulb-cord"></div><div class="bulb"></div></div>
+      <div class="light-cone"></div>
+      <div class="ground"></div>
+
+      <div class="hud-card" id="playerHud">
+        <div class="who"><span>👹 YOU, THE MONSTER</span><span id="playerHpText">100/100</span></div>
+        <div class="bar"><div class="fill" id="playerHpFill" style="width:100%"></div></div>
+        <div class="sub" id="playerWeaponText">🐾 Monster Claws</div>
+        <button class="heal-btn" id="healBtn">🍌 Eat Banana — Heal 35 HP · 75🪙</button>
+      </div>
+
+      <div class="hud-card hidden" id="monkeyHud">
+        <div class="who"><span id="monkeyHudName">🐒 Monkey</span><span id="monkeyHpText"></span></div>
+        <div class="bar"><div class="fill" id="monkeyHpFill" style="width:100%"></div></div>
+        <div class="sub" id="monkeyHudSub"></div>
+      </div>
+
+      <!-- YOU -->
+      <div id="playerWrap">
+        <div id="allyBadges"></div>
+        <div id="weaponBadge"></div>
+      </div>
+
+      <!-- MONKEY + speech + blood -->
+      <div id="bloodPool"><div class="pool"></div></div>
+      <div id="fallenLimbs"></div>
+
+      <div id="monkeyWrap" class="hidden"></div>
+      <div class="click-hint hidden" id="clickHint">✋ Grab him with your fingers, then DRAG his arm or head to rip it off!</div>
+
+      <div id="speech" class="hidden">
+        <div class="bubble">
+          <div class="who2" id="speechWho">Monkey</div>
+          <div id="speechText"></div>
+        </div>
+      </div>
+
+      <div id="tearMeter" class="hidden"><div id="tearLabel">DRAG TO RIP!</div><div class="tear-outer"><div id="tearFill"></div></div></div>
+
+      <div id="banner"><div class="big" id="bannerBig"></div><div class="small" id="bannerSmall"></div></div>
+
+      <div id="searchOverlay" class="hidden">
+        <div class="big-emoji">🦶🔍</div>
+        <div id="searchStatus">Listening for monkey noises…</div>
+        <div id="searchBarOuter"><div id="searchBarFill"></div></div>
+        <div id="searchSub">The jungle is watching…</div>
+      </div>
+
+      <div id="stageFx"></div>
+    </div>
+  </div>
+
+  <!-- ================= CONTROLS ================= -->
+  <div class="controls-card">
+    <div class="search-row">
+      <button id="searchBtn">🔍 SEARCH FOR MONKEYS!<small>FREE · TAKES ~3 SECONDS · ROLL A RANDOM MONKEY</small></button>
+      <div class="tip-box" id="tipBox">🖤 <b>First person. Black room. One monkey.</b> Hit SEARCH — he'll be dragged in under the bulb. <b>Grab him</b> (button or click him), then <b>drag his arm/head</b> with your mouse/finger to rip it off… or <b>knock him out</b>, or rip an arm and <b>let him run away</b>. Drag his body to fling the little ragdoll around the room.</div>
+    </div>
+    <div class="fight-controls hidden" id="fightControls">
+      <button class="fbtn catch" id="catchBtn">✋ CATCH HIM!<small>grab him so he can't fight back</small></button>
+      <button class="fbtn ko" id="koBtn">💫 KNOCK OUT<small>he lives — you loot his stash</small></button>
+      <button class="fbtn attack" id="attackBtn">⚔️ ATTACK<small>—</small></button>
+      <button class="fbtn rhead" id="ripHeadBtn">💀 RIP HEAD!<small>—</small></button>
+      <button class="fbtn rip" id="ripLBtn">🦾 RIP LEFT ARM<small>—</small></button>
+      <button class="fbtn rip" id="ripRBtn">🦾 RIP RIGHT ARM<small>—</small></button>
+      <button class="fbtn spare" id="spareBtn">🏃 SPARE / LET HIM RUN<small>—</small></button>
+      <button class="fbtn flee" id="fleeBtn">🚪 OPEN DOOR &amp; FLEE<small>run away…</small></button>
+    </div>
+  </div>
+
+  <!-- ================= SHOPS ================= -->
+  <div class="grid2">
+    <div class="panel">
+      <h2>⚔️ Weapon Summon Shop</h2>
+      <div class="sub">Summon weapons from the void portal like a gacha! Duplicates <b>level up</b> your weapon (+25% damage). Strong new weapons auto-equip.</div>
+      <div class="portal-mini">🌀⚔️🌀</div>
+      <div class="pull-row">
+        <button class="pull-btn weapon" id="pullWeapon1">SUMMON x1<small>250 🪙</small></button>
+        <button class="pull-btn gold" id="pullWeapon10">SUMMON x10<small>2,000 🪙 · GUARANTEED RARE+</small></button>
+      </div>
+      <div class="odds">🎲 Odds — <b>Common 55%</b> · <b>Uncommon 28%</b> · <b>Rare 12%</b> · <b>Epic 4%</b> · <b>Legendary 1%</b><br>Monkeys also drop their weapons when ripped apart…</div>
+      <div class="pity" id="pityWeapon">✨ Epic pity: 0 / 25</div>
+      <div class="cards" id="weaponCards"></div>
+    </div>
+
+    <div class="panel">
+      <h2>👹 Monster Summon Shop</h2>
+      <div class="sub">Summon your own little horror babies! They float beside you and <b>auto-attack</b> every 4 seconds while you fight. Duplicates level them up.</div>
+      <div class="portal-mini">🌀👹🌀</div>
+      <div class="pull-row">
+        <button class="pull-btn monster" id="pullMonster1">SUMMON x1<small>400 🪙</small></button>
+        <button class="pull-btn gold" id="pullMonster10">SUMMON x10<small>3,200 🪙 · GUARANTEED RARE+</small></button>
+      </div>
+      <div class="odds">🎲 Odds — <b>Common 50%</b> · <b>Uncommon 28%</b> · <b>Rare 14%</b> · <b>Epic 6%</b> · <b>Legendary 2%</b><br>Each monster fights in its own style: knives, clubs, chainsaws, dragon fire…</div>
+      <div class="pity" id="pityMonster">✨ Epic pity: 0 / 20</div>
+      <div class="cards" id="allyCards"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h2>🐒 MonkeyDex</h2>
+    <div class="sub">Every monkey that stumbles into your jungle gets catalogued. Find all 7 — including the LEGENDARY <b>King Bananas</b> himself. 👑</div>
+    <div class="cards" id="monkeyDex"></div>
+  </div>
+
+  <div class="panel" id="logPanel">
+    <h2>📜 Battle Log</h2>
+    <div id="battleLog" aria-live="polite"></div>
+  </div>
+
+  <details class="howto">
+    <summary>❓ How to play (read me, monster)</summary>
+    <p><b>1. SEARCH</b> — You're in a pitch-black room, staring at the monkey face-to-face (you grab, drag and throw him with your cursor — he's a floppy ragdoll). Press SEARCH: after ~3 seconds a random monkey gets dragged in under the hanging bulb: <b>Common</b> green gremlins, sunglasses <b>Bruh Monkeys</b>, <b>Knife Kevin</b>, a <b>Golden Monkey</b> stuffed with coins, <b>Chainsaw Chowy</b>, the <b>Shadow Ripmonkey</b>, and <b>KING BANANAS</b>.</p>
+    <p><b>2. TALK</b> — Monkeys have personalities and they talk! Cowards beg (“Please let me live!”), greedy ones offer money (“Do you want money?”), tough ones brag — until you start ripping. Listen to what they say as they get hurt.</p>
+    <p><b>3. CATCH, RIP, KNOCK OUT…</b> — Press <b>✋ CATCH HIM</b> (or click him) to grab him with your fingers: while held he can't fight back, but he struggles more with every move until he breaks free. While holding him, <b>DRAG</b> his arm or head away with your mouse/finger to tear it off — or use the buttons to <b>RIP</b> arms (trophy coins + cripples him) or try the brutal <b>HEAD RIP</b> (failed attempts get you thumped). Prefer mercy? <b>💫 KNOCK OUT</b> loots his stash while he lives, and after ripping an arm off you can <b>🏃 let him run away</b> one-armed. Drag his body to <b>THROW him</b> around the room — he's a ragdoll with bendy jointed arms, and hard landings bounce and damage him. Every hit grows the <b>cranberry juice pool</b>. 🩸</p>
+    <p><b>4. SPARE?</b> — You can <b>spare</b> any monkey to take his money and let him hop away. Hurting him first makes him pay MORE. Or kill him for the full payout + his weapon drop.</p>
+    <p><b>5. SUMMON</b> — Spend coins in the <b>Weapon Portal</b> and <b>Monster Portal</b> to roll for gear: sickles, katanas, chainsaws, the legendary <b>Cranberry Cannon</b>, plus your own army of mini-monsters.</p>
+    <p><b>6. DON'T DIE</b> — Monkeys fight back with their own weapons (yes, some have chainsaws). Eat bananas to heal. If you get knocked out, you wake up poorer. <b>Tip:</b> press <b>SPACE</b> to attack / search.</p>
+  </details>
+
+  <footer>MONKEY RIPPER! — a cartoon game about a very hungry monster.<br>All cranberry juice is 100% fictional. No real monkeys were ripped. 🐒💚</footer>
+</div>
+
+<!-- ================= SUMMON MODAL ================= -->
+<div class="modal hidden" id="summonModal">
+  <div class="modal-card" id="summonCard">
+    <div id="portalWrap">
+      <div id="portal"><div class="inner"><span id="portalIcon">🐒</span></div></div>
+      <div id="summonStatus">SUMMONING…</div>
+      <div id="summonNameRoll">???</div>
+    </div>
+    <div id="summonResults" class="hidden"></div>
+    <button class="big-ok hidden" id="summonClose">LET'S GOOO! 💥</button>
+  </div>
+</div>
+
+<!-- ================= DEATH MODAL ================= -->
+<div class="modal hidden" id="deathModal">
+  <div class="modal-card">
+    <div style="font-size:70px">😵👹</div>
+    <div class="death-title">KNOCKED OUT BY A MONKEY!</div>
+    <p id="deathText" style="font-weight:800;font-size:16px;line-height:1.5">You wake up in the dirt, covered in banana peels. The monkey took some of your coins and fled into the jungle…</p>
+    <button class="big-ok" id="wakeBtn">WAKE UP 🍌</button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   MONKEY RIPPER! — game logic
+================================================================ */
+"use strict";
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const randFloat = (a,b) => Math.random()*(b-a)+a;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => Math.floor(n).toLocaleString("en-US");
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+/* ---------------- DATA: WEAPONS ---------------- */
+const WEAPONS = {
+  claws:   {id:"claws",   name:"Monster Claws",    icon:"🐾", rarity:"common",    dmg:[8,15],  rip:50, head:24, crit:.15, desc:"Your own ripping claws. Born to tear."},
+  knife:   {id:"knife",   name:"Rusty Knife",      icon:"🔪", rarity:"common",    dmg:[12,20], rip:35, head:18, crit:.15, desc:"Scratchy, rusty, surprisingly stabby."},
+  club:    {id:"club",    name:"Wooden Club",      icon:"🏏", rarity:"common",    dmg:[15,25], rip:18, head:12, crit:.10, stun:.25, desc:"BONK. Monkeys hate this one."},
+  mace:    {id:"mace",    name:"Iron Mace",        icon:"🔨", rarity:"uncommon",  dmg:[20,32], rip:30, head:20, crit:.15, stun:.18, desc:"A spiky ball of \"no\"."},
+  sickles: {id:"sickles", name:"Dual Sickles",     icon:"🗡️", rarity:"uncommon",  dmg:[18,30], rip:60, head:30, crit:.20, desc:"Made for harvesting. Monkeys count."},
+  blaster: {id:"blaster", name:"Banana Blaster",   icon:"🍌", rarity:"uncommon",  dmg:[16,28], rip:25, head:16, crit:.30, desc:"Shoots banana bullets. Very slippery crits."},
+  katana:  {id:"katana",  name:"Katana",           icon:"⚔️", rarity:"rare",      dmg:[26,42], rip:55, head:34, crit:.20, desc:"One slice. Clean. Quiet. Horrifying."},
+  boneaxe: {id:"boneaxe", name:"Bone Axe",         icon:"🪓", rarity:"rare",      dmg:[30,46], rip:40, head:28, crit:.15, stun:.10, desc:"Carved from something that used to scream."},
+  chainsaw:{id:"chainsaw",name:"CHAINSAW",         icon:"🪚", rarity:"epic",      dmg:[35,58], rip:80, head:42, crit:.10, desc:"RRRRIPPER. Arms simply cease to exist."},
+  cannon:  {id:"cannon",  name:"Cranberry Cannon", icon:"💣", rarity:"legendary", dmg:[55,85], rip:45, head:38, crit:.15, recoil:true, desc:"Fires pure cranberry chaos. Recoils a bit."},
+  doomhammer:{id:"doomhammer",name:"DOOM HAMMER", icon:"🔨", rarity:"legendary", dmg:[65,95], rip:35, head:30, crit:.15, stun:.30, desc:"It rings like a bell when it connects. A funeral bell."}
+};
+const RARITY_ORDER = {common:0, uncommon:1, rare:2, epic:3, legendary:4};
+const RARITY_LABEL = {common:"Common", uncommon:"Uncommon", rare:"Rare", epic:"Epic", legendary:"LEGENDARY"};
+
+/* ---------------- DATA: MONKEYS ---------------- */
+const MONKEYS = [
+  {id:"classic", name:"Greedy Green Monkey", short:"Classic Green", rarity:"common", weight:46,
+    hp:65, payout:90, personality:"Coward", weaponName:"Banana Fists", weaponIcon:"🍌", dmg:[3,7],
+    held:"fists", dropWeapon:"club", dropChance:.15, size:330,
+    colors:{body:"#55c22e", dark:"#3f9b20", face:"#bcbcbc", belly:"#c9c9c9", ear:"#b9b9b9", pupil:"#111111"}},
+  {id:"bruh", name:"Bruh Monkey", short:"Bruh", rarity:"uncommon", weight:18,
+    hp:110, payout:150, personality:"Brave", weaponName:"Wooden Club", weaponIcon:"🏏", dmg:[6,12],
+    held:"club", accessory:"shades", dropWeapon:"club", dropChance:.35, size:345,
+    colors:{body:"#43a832", dark:"#2f7d22", face:"#b7b7b7", belly:"#bfbfbf", ear:"#a8a8a8", pupil:"#111111"}},
+  {id:"knife", name:"Knife Kevin", short:"Knife Kevin", rarity:"uncommon", weight:13,
+    hp:95, payout:210, personality:"Gangster", weaponName:"Rusty Knife", weaponIcon:"🔪", dmg:[9,16],
+    held:"knife", accessory:"bandana", dropWeapon:"knife", dropChance:.4, size:340,
+    colors:{body:"#62b733", dark:"#448523", face:"#bdbdbd", belly:"#c6c6c6", ear:"#ababab", pupil:"#111111"}},
+  {id:"golden", name:"Golden Banana Monkey", short:"Golden", rarity:"rare", weight:9,
+    hp:85, payout:380, personality:"Greedy", weaponName:"Banana Blaster", weaponIcon:"🍌", dmg:[7,13],
+    held:"bananaGun", accessory:"bananaHat", dropWeapon:"blaster", dropChance:.5, size:335,
+    colors:{body:"#f5b71b", dark:"#d99400", face:"#ffe9a8", belly:"#fff0bd", ear:"#e9a207", pupil:"#5c4300"}},
+  {id:"chainsaw", name:"Chainsaw Chowy", short:"Chainsaw Chowy", rarity:"epic", weight:7,
+    hp:175, payout:460, personality:"Brave", weaponName:"CHAINSAW", weaponIcon:"🪚", dmg:[16,28],
+    held:"chainsaw", accessory:"mohawk", dropWeapon:"chainsaw", dropChance:.45, size:358,
+    colors:{body:"#57b52f", dark:"#387d19", face:"#bcbcbc", belly:"#c9c9c9", ear:"#ababab", pupil:"#111111"}},
+  {id:"shadow", name:"Shadow Ripmonkey", short:"Shadow", rarity:"legendary", weight:3,
+    hp:235, payout:780, personality:"Chaos", weaponName:"Shadow Claws", weaponIcon:"👤", dmg:[18,30],
+    held:"claws", dropWeapon:"katana", dropChance:.5, size:362,
+    colors:{body:"#3a2a4d", dark:"#241830", face:"#d3c9dd", belly:"#5b4a73", ear:"#4a3863", pupil:"#ff2e4d"}},
+  {id:"king", name:"KING BANANAS 👑", short:"KING BANANAS", rarity:"legendary", weight:4,
+    hp:290, payout:1250, personality:"Royal", weaponName:"Banana Cannon", weaponIcon:"👑", dmg:[20,34],
+    held:"cannon", accessory:"crown", cape:true, dropWeapon:"cannon", dropChance:.55, size:392,
+    colors:{body:"#4da324", dark:"#357a15", face:"#c2c2c2", belly:"#ffd76a", ear:"#b0b0b0", pupil:"#3a2503"}}
+];
+
+/* ---------------- DATA: YOUR MONSTERS (allies) ---------------- */
+const ALLIES = {
+  bat:      {id:"bat",      name:"Baby Horror Bat",   icon:"🦇", rarity:"common",    dmg:[2,4],   desc:"Squeaks. Bites ankles. Adorable menace."},
+  imp:      {id:"imp",      name:"Knife Imp",         icon:"👹", rarity:"uncommon",  dmg:[5,9],   desc:"Tiny. Furious. Holds a knife bigger than itself."},
+  brute:    {id:"brute",    name:"Mini Club Brute",   icon:"🧌", rarity:"rare",      dmg:[10,17], desc:"Small body, enormous club, zero thoughts."},
+  chainsawjr:{id:"chainsawjr",name:"Chainsaw Jr. Brute",icon:"🪚", rarity:"epic",    dmg:[18,28], desc:"It inherited the family chainsaw. And the rage."},
+  dragon:   {id:"dragon",   name:"Void Dragon Pup",   icon:"🐉", rarity:"legendary", dmg:[30,45], desc:"Breathes void-fire. Burps glitter. Destroys everything."}
+};
+
+/* ---------------- DIALOGUE ---------------- */
+const LINES = {
+  Coward:{
+    spawn:["Wh-what are you?! I was just eating bananas, man!","P-please be gentle… I'm soft! Mostly fur!","Eep. Eep eep eep. …That's monkey for \"help.\""],
+    hurt:["Ow ow ow! Please don't!","You've already won the fight!","Please let me live! I'll be good!","That hurt my feelings AND my everything!"],
+    beg:["Please let me live! Please please please!","Do you want money? I got shiny stuff! Take it, just don't—!","I'll stop stealing bananas FOREVER. Please!"],
+    armless:["MY ARM! MY BEAUTIFUL ARM!!","Please don't take the other one! Please!!","I'm gonna tell the jungle about you… Ow…"],
+    preHead:["NO! NOT THE HEAD! PLEASE DON'T!","Please don't!! I still need that to think with!"],
+    attack:["Take that! …Sorry! Sorry! Please don't hit back!","I-I'm fighting back because I'm scared!!"],
+    death:["Tell the jungle… I loved bananas… *gurgle*"],
+    spare:["You-you're letting me live?! BEST MONSTER EVER!","Thank you thank you thank you! *hops away*"]
+  },
+  Brave:{
+    spawn:["Hah! A monster! I've eaten scarier vines than you.","Come on then, big guy. I don't scare easy.","You picked the wrong monkey today."],
+    hurt:["Heh… okay, that one stung. Keep going? Fine!","You're tougher than you look. Ow.","STOP HITTING ME. …Please?"],
+    beg:["Alright, alright! Please let me live! You win!","You've already won! I admit it! Ow!"],
+    armless:["MY ARM!! …I did NOT see that coming.","Okay that actually got my attention. Ow ow ow!"],
+    preHead:["You want my HEAD?! In your dreams, monster!","STAY AWAY FROM THE HEAD!"],
+    attack:["Feel that?! The jungle provides!","RRRAH! Taste banana justice!"],
+    death:["Worth it… *cough* …tell them Bruh went down fighting…"],
+    spare:["Hmph. A respectful monster. Take your coins and go.","…Fine. You've earned my money. And my… respect. Ugh."]
+  },
+  Greedy:{
+    spawn:["Ooh! A monster! Wait— you're not here to BUY anything, are you?","Hellooo big scary friend. Nice fangs. Want to talk business?"],
+    hurt:["Ow! Careful! This fur is worth MONEY!","Stop! STOP! Money! I'll give you money!","Do you want money? I have SO much money!"],
+    beg:["Do you want money?? Please let me live, I'll pay double!","Coins! Bananas! Gold! Name your price!!"],
+    armless:["MY ARM— do you know how much arms cost?!","Insurance! I need my insurance monkey!"],
+    preHead:["MY HEAD IS WORTH— okay it's priceless, PLEASE DON'T!"],
+    attack:["That's coming out of your tip!","Pay up in pain, cheapskate!"],
+    death:["My coins… scattered… to the wind… *gurgle*"],
+    spare:["Take it all! Just go! Pleasure doing business!!","Worth every coin. Hopping away rich and alive!"]
+  },
+  Gangster:{
+    spawn:["Yo. You lost, monster? This block runs MONKEY law now.","Knife Kevin don't run from nobody. 'Specially not you.","You want a piece? I got pieces. Sharp ones."],
+    hurt:["OW! You bit— I mean HIT my good side!","Alright, alright! I'm down, I'M DOWN!","You already won! Put the weapon down, gangsta-styleeee… ow."],
+    beg:["Please let me live! I got connections! Money connections!","Do you want money? I got a stash. A BIG stash!"],
+    armless:["MY ARM, YO! MY KNIFE ARM! …Great. Great."],
+    preHead:["Nah nah nah, not the head, not the head! PLEASE DON'T!"],
+    attack:["SHANKED! That's street justice, baby!","Stabby stabby! Feel me now?!"],
+    death:["Tell the crew… Kevin… went out… like a G… *gurgle*"],
+    spare:["Tch. Take the money. If anyone asks, I LET you win.","Respect. You live to monster another day, huh?"]
+  },
+  Royal:{
+    spawn:["Halt! You approach KING BANANAS, ruler of this jungle!","Kneel, beast! …Why aren't you kneeling?","A monster. In MY jungle. Bold. Foolish. Deadly bold."],
+    hurt:["OW! Unhand the crown— er, the HEAD!","Guards! …Where are my guards?!","You would strike royalty?! …Ow. Rude."],
+    beg:["Please let me live! I have royal coins! A whole vault!","Do you want money? Gold? The crown?? Not the crown!"],
+    armless:["MY ROYAL ARM!! Treason! TREASON!","The crown… slips… because of the pain…"],
+    preHead:["NOT THE CROWN! NOT THE ROYAL HEAD!! PLEASE!"],
+    attack:["Feel the wrath of the Banana Cannon!","ROYAL JUDGEMENT! …That felt good."],
+    death:["The crown… falls… long live… bananas… *gurgle*"],
+    spare:["The King spares YOU. Take these coins and begone.","A merciful monster. The jungle will sing of this. Probably."]
+  },
+  Chaos:{
+    spawn:["*giggles in shadow* …You called?","I am your reflection. The stabby one.","Oh good. A monster. I was getting bored HAUNTING."],
+    hurt:["Hee… that tickles… STOP. …Don't stop? STOP!","Ow! You broke my spooky!","Please don't! …Wait, why am I saying that? Do it again!"],
+    beg:["Please let me live! I'll haunt someone else, promise!","Money? I stole mine from shadows. Take it!"],
+    armless:["HAHA! MY ARM! …wait. Ow. OW. That actually hurts!","You can keep it. I have two. …I DON'T anymore. Ow."],
+    preHead:["NOOO— I'll grow a worse one! A head with TEETH! PLEASE DON'T!"],
+    attack:["Boo. Surprise. Stab.","I'm not sorry. I never am. Hee!"],
+    death:["See you in your dreams… *gurgle giggles*"],
+    spare:["Take the cursed coins. Spend them in fear. Byeee~","Fine! Live! …I suddenly respect you. Bye."]
+  }
+};
+/* extra first-person lines: caught / struggling / knocked out / escaping */
+const EXTRA_LINES = {
+  catch:{
+    Coward:["AAAAH! LET GO OF ME!!","Please!! Put me down!!","I can't breathe— I barely breathe normally!!"],
+    Brave:["Hey— HEY! Put me down, monster!","Okay— okay! I didn't think you'd actually GRAB me!","Unhand me, beast!"],
+    Greedy:["Careful! This fur is insured!!","Hands off the merchandise!! …Please?","You can't just GRAB people— ow ow!!"],
+    Gangster:["Yo yo yo— hands off Kevin!!","Let GO, let GO! I got places to be!!","Not the fur! Not the fur!!"],
+    Royal:["Unhand the King! GUARDS!!","This is treason! All of it, treason!","You DARE lay claws on royalty?!"],
+    Chaos:["Ooh, we're holding now? …Don't stop. …STOP. Ow!","Heehee— wait, actually ow. LET GO!"]
+  },
+  struggle:["LET GO! LET GO!!","I-I'm gonna bite your finger!","NOO! PUT ME DOWN!","My arms! They're being SQUISHED!"],
+  koSuccess:["…so… sleepy… bananas… zzz…","Lights… spinning… night night…","…tell the jungle… five more minutes…"],
+  koFail:["HA! That tickles. Try again, monster.","Nice try! My skull is royalty-grade steel!","You call that a knockout punch?!"],
+  runOneArm:["My arm… MY ARM— wait, you're letting me GO?! RUNNING! HOPPING AWAY FOREVER!","Thank you?! …RUNRUNRUNRUN!!"]
+};
+const SEARCH_PHRASES = [
+  [0,  "The door creaks open in the dark…", "…was that a squeak?"],
+  [30, "Dragging something small inside…", "🍌 👣 🍌 👣"],
+  [58, "Claws scratching the floorboards…", "The bulb flickers…"],
+  [82, "HE'S HERE—", "🦶💨"]
+];
+
+/* ---------------- STATE ---------------- */
+const SAVE_KEY = "monkeyRipperSaveV1";
+const DEFAULTS = {
+  coins:350, playerHP:100, maxHP:100, level:1,
+  kills:0, rips:0, spared:0,
+  weapons:{claws:1}, equipped:"claws",
+  allies:{}, discovered:[],
+  pityW:0, pityM:0, sound:true
+};
+let S = JSON.parse(JSON.stringify(DEFAULTS));
+try{
+  const raw = localStorage.getItem(SAVE_KEY);
+  if(raw){ const p = JSON.parse(raw); S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), p); }
+}catch(e){}
+if(!WEAPONS[S.equipped] || !S.weapons[S.equipped]) S.equipped = "claws";
+if(S.playerHP <= 0) S.playerHP = Math.floor(S.maxHP/2);
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* runtime (not saved) */
+let M = null;            // current monkey instance
+let actionBusy = false;
+let searching = false;
+let summonOpen = false;
+let poolLevel = 0;       // cranberry juice amount 0..100
+let speechTimer = null;
+let allyProcessing = false;
+let allyClock = 0;
+
+const stageEl = $("stage"), fxEl = $("stageFx"), monkeyWrap = $("monkeyWrap");
+
+/* ---------------- SOUND (tiny synth) ---------------- */
+let actx = null;
+function ensureAudio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx && actx.state==="suspended") actx.resume(); }
+function tone(f0,f1,dur,type,vol,delay=0){
+  if(!S.sound) return; ensureAudio(); if(!actx) return;
+  const t = actx.currentTime + delay;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20,f1), t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseBurst(dur,vol,delay=0){
+  if(!S.sound) return; ensureAudio(); if(!actx) return;
+  const t = actx.currentTime + delay;
+  const len = Math.floor(actx.sampleRate*dur);
+  const buf = actx.createBuffer(1,len,actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type="lowpass"; f.frequency.value = 900;
+  const g = actx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f).connect(g).connect(actx.destination); src.start(t);
+}
+const sfx = {
+  click(){ tone(600,300,.08,"square",.08); },
+  hit(){ noiseBurst(.12,.25); tone(200,60,.14,"square",.18); },
+  bigHit(){ noiseBurst(.25,.4); tone(160,40,.3,"sawtooth",.25); },
+  rip(){ noiseBurst(.35,.35); tone(500,60,.4,"sawtooth",.22); tone(900,200,.25,"square",.12,.05); },
+  headRip(){ noiseBurst(.5,.45); tone(700,40,.7,"sawtooth",.3); tone(1400,300,.4,"square",.15,.1); },
+  scream(){ tone(950,350,.45,"sawtooth",.16); tone(1100,400,.4,"square",.10,.08); },
+  coin(){ tone(920,920,.09,"sine",.16); tone(1310,1310,.16,"sine",.16,.09); },
+  summon(){ [440,554,659,880].forEach((f,i)=>tone(f,f,.18,"triangle",.14,i*.11)); },
+  epic(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,f,.25,"triangle",.16,i*.1)); },
+  chainsaw(){ tone(72,55,.8,"sawtooth",.3); tone(144,110,.8,"square",.12); noiseBurst(.8,.12); },
+  heal(){ tone(500,900,.25,"sine",.15); tone(750,1200,.3,"sine",.12,.12); },
+  searchTick(){ tone(rand(500,800),400,.07,"sine",.07); },
+  pop(){ tone(300,600,.08,"sine",.1); }
+};
+
+/* ---------------- HELPERS ---------------- */
+function weaponMult(id){ return 1 + 0.25*((S.weapons[id]||1)-1); }
+function weaponRange(id){
+  const w = WEAPONS[id], m = weaponMult(id);
+  return [Math.round(w.dmg[0]*m), Math.round(w.dmg[1]*m)];
+}
+function weaponScore(id){ const r = weaponRange(id); return (r[0]+r[1])/2 + WEAPONS[id].rip*0.3; }
+function allyRange(id){
+  const a = ALLIES[id], lv = S.allies[id]||1, m = 1 + 0.35*(lv-1);
+  return [Math.round(a.dmg[0]*m), Math.round(a.dmg[1]*m)];
+}
+function log(msg, cls){
+  const el = document.createElement("div");
+  el.className = "le" + (cls ? " "+cls : "");
+  el.innerHTML = msg;
+  const box = $("battleLog");
+  box.prepend(el);
+  while(box.children.length > 45) box.removeChild(box.lastChild);
+}
+function stageShake(){ stageEl.classList.remove("shake"); void stageEl.offsetWidth; stageEl.classList.add("shake"); }
+function centerOf(el){
+  const sr = stageEl.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x: r.left - sr.left + r.width/2, y: r.top - sr.top + r.height*0.42, w:r.width, h:r.height};
+}
+function floater(text, x, y, color){
+  const d = document.createElement("div");
+  d.className = "floater"; d.textContent = text; d.style.left = x+"px"; d.style.top = y+"px"; d.style.color = color||"#fff";
+  fxEl.appendChild(d); setTimeout(()=>d.remove(), 1200);
+}
+function burstAt(x, y, items, n){
+  for(let i=0;i<n;i++){
+    const p = document.createElement("div");
+    p.className = "particle"; p.textContent = pick(items);
+    p.style.left = x+"px"; p.style.top = y+"px";
+    p.style.setProperty("--dx", rand(-110,110)+"px");
+    p.style.setProperty("--dy", rand(-90,60)+"px");
+    p.style.fontSize = rand(13,24)+"px";
+    fxEl.appendChild(p); setTimeout(()=>p.remove(), 800);
+  }
+}
+function weaponSlashFx(id){
+  const c = centerOf(monkeyWrap);
+  const d = document.createElement("div");
+  d.className = "slashfx model"; d.innerHTML = weaponModelSVG(id);
+  d.style.left = c.x+"px"; d.style.top = c.y+"px";
+  d.style.setProperty("--rot", rand(-40,40)+"deg");
+  fxEl.appendChild(d); setTimeout(()=>d.remove(), 550);
+}
+function slashFx(icon){
+  const c = centerOf(monkeyWrap);
+  const d = document.createElement("div");
+  d.className = "slashfx"; d.textContent = icon;
+  d.style.left = c.x+"px"; d.style.top = c.y+"px";
+  d.style.setProperty("--rot", rand(-40,40)+"deg");
+  fxEl.appendChild(d); setTimeout(()=>d.remove(), 550);
+}
+function showBanner(big, small){
+  $("bannerBig").textContent = big; $("bannerSmall").textContent = small||"";
+  const b = $("banner"); b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+}
+
+/* ---------------- SPEECH ---------------- */
+function setExpression(mode){
+  const q = id => $(id);
+  if(!q("mHead")) return;
+  const eL=q("eyeL"), eR=q("eyeR"), browL=q("browL"), browR=q("browR"),
+        mouth=q("mouthPath"), mouthOpen=q("mouthOpen"), dead=q("deadEyes"),
+        sweat=q("sweat"), dizzy=q("dizzyStars");
+  dead.setAttribute("opacity","0"); mouthOpen.setAttribute("opacity","0"); mouth.setAttribute("opacity","1");
+  eL.setAttribute("opacity","1"); eR.setAttribute("opacity","1");
+  eL.setAttribute("transform",""); eR.setAttribute("transform","");
+  browL.setAttribute("opacity","0"); browR.setAttribute("opacity","0");
+  sweat.setAttribute("opacity","0"); dizzy.setAttribute("opacity","0");
+  browL.setAttribute("d","M150 88 L198 98"); browR.setAttribute("d","M270 88 L222 98");
+  mouth.setAttribute("d","M187 187 L233 184");
+  const eyeT=(el,cx,sx,sy)=>el.setAttribute("transform",`translate(${cx} 126) scale(${sx} ${sy}) translate(${-cx} -126)`);
+  if(mode==="angry"){
+    browL.setAttribute("opacity","1"); browR.setAttribute("opacity","1");
+    eyeT(eL,176,1,0.8); eyeT(eR,244,1,0.8);
+  }else if(mode==="scared"){
+    eyeT(eL,176,0.55,0.55); eyeT(eR,244,0.55,0.55);
+    browL.setAttribute("d","M152 76 Q175 62 198 76"); browR.setAttribute("d","M222 76 Q245 62 268 76");
+    browL.setAttribute("opacity","0.9"); browR.setAttribute("opacity","0.9");
+    mouth.setAttribute("d","M196 188 q7 -6 14 0 q7 6 14 0");
+    sweat.setAttribute("opacity","1"); sweat.style.animation = "bob 0.9s ease-in-out infinite";
+  }else if(mode==="hurt"){
+    eyeT(eL,176,1,0.32); eyeT(eR,244,1,0.85);
+    browL.setAttribute("opacity","1");
+    mouth.setAttribute("d","M190 184 l7 6 7 -6 7 6 7 -6");
+    if(M && M.hp < M.maxHp*0.45) sweat.setAttribute("opacity","1");
+  }else if(mode==="scream"){
+    eyeT(eL,176,1.12,1.18); eyeT(eR,244,1.12,1.18);
+    browL.setAttribute("d","M152 74 Q175 60 198 74"); browR.setAttribute("d","M222 74 Q245 60 268 74");
+    browL.setAttribute("opacity","0.9"); browR.setAttribute("opacity","0.9");
+    mouth.setAttribute("opacity","0"); mouthOpen.setAttribute("opacity","1");
+  }else if(mode==="dizzy"){
+    eyeT(eL,176,1,0.22); eyeT(eR,244,1,0.22);
+    mouth.setAttribute("d","M196 186 Q210 194 224 186");
+    dizzy.setAttribute("opacity","1");
+  }else if(mode==="dead"){
+    eL.setAttribute("opacity","0"); eR.setAttribute("opacity","0");
+    dead.setAttribute("opacity","1");
+    mouth.setAttribute("d","M194 190 q8 5 16 0 q8 -5 16 0");
+  }
+  monkeyWrap.classList.toggle("scared-shake", mode==="scared" || mode==="scream");
+}
+function say(text, expr){
+  if(!M) return;
+  $("speech").classList.remove("hidden");
+  $("speechWho").textContent = M.name + " · " + RARITY_LABEL[M.rarity];
+  if(expr) setExpression(expr);
+  const el = $("speechText");
+  el.textContent = ""; el.classList.add("typing");
+  clearInterval(speechTimer);
+  let i = 0;
+  speechTimer = setInterval(()=>{
+    el.textContent = text.slice(0, ++i);
+    if(i >= text.length){ clearInterval(speechTimer); el.classList.remove("typing"); }
+  }, 16);
+}
+function lineFor(kind){ const L = LINES[M.personality] || LINES.Coward; return pick(L[kind] || L.hurt); }
+function hurtLine(){
+  if(M.hp <= 0) return;
+  const L = LINES[M.personality] || LINES.Coward;
+  const missingArms = (!M.arms.L) || (!M.arms.R);
+  let text;
+  if(missingArms && Math.random()<0.45) text = pick(L.armless);
+  else if(M.hp < M.maxHp*0.4 && Math.random()<0.55) text = pick(L.beg);
+  else text = pick(L.hurt);
+  say(text, M.hp < M.maxHp*0.4 ? "scared" : "hurt");
+}
+
+/* ---------------- MONKEY SVG BUILDER ---------------- */
+/* ---- real weapon MODELS (SVG art, 200x200, grip near (62,152), tip up-right) ---- */
+function weaponArt(id){
+  switch(id){
+    case "claws": return `<g fill="none" stroke-linecap="round">
+      <path d="M50 142 C42 104 46 66 62 30" stroke="#8d99a8" stroke-width="17"/><path d="M50 142 C42 104 46 66 62 30" stroke="#dfe7f0" stroke-width="10"/>
+      <path d="M68 138 C66 98 76 60 94 26" stroke="#8d99a8" stroke-width="17"/><path d="M68 138 C66 98 76 60 94 26" stroke="#dfe7f0" stroke-width="10"/>
+      <path d="M86 142 C94 104 110 72 128 48" stroke="#8d99a8" stroke-width="17"/><path d="M86 142 C94 104 110 72 128 48" stroke="#dfe7f0" stroke-width="10"/></g>
+      <ellipse cx="62" cy="154" rx="27" ry="20" fill="#374151" stroke="#111827" stroke-width="5"/>
+      <circle cx="54" cy="150" r="5" fill="#9ca3af"/><circle cx="70" cy="150" r="5" fill="#9ca3af"/>`;
+    case "knife": return `<path d="M46 170 L82 126" stroke="#3f2812" stroke-width="23" stroke-linecap="round" fill="none"/>
+      <path d="M50 166 L80 128" stroke="#7a4a21" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <circle cx="46" cy="170" r="9" fill="#c9a227" stroke="#6e4f0a" stroke-width="4"/>
+      <polygon points="82,126 152,54 172,36 162,74 100,142" fill="#d7dee8" stroke="#5b6b7d" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M90 124 L152 62" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="162,74 172,36 148,58" fill="#b91c1c"/>`;
+    case "club": return `<path d="M52 168 C82 122 118 78 154 36" stroke="#5f3c16" stroke-width="37" stroke-linecap="round" fill="none"/>
+      <path d="M52 168 C82 122 118 78 154 36" stroke="#96622c" stroke-width="27" stroke-linecap="round" fill="none"/>
+      <path d="M64 156 C90 116 120 82 148 48" stroke="#b07a3e" stroke-width="10" stroke-linecap="round" fill="none" opacity=".8"/>
+      <circle cx="98" cy="104" r="6" fill="#6e4519"/><circle cx="128" cy="70" r="5" fill="#6e4519"/>`;
+    case "mace": return `<path d="M50 170 L104 110" stroke="#3f2812" stroke-width="21" stroke-linecap="round" fill="none"/>
+      <path d="M54 166 L102 114" stroke="#7a4a21" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <polygon points="134,28 147,50 171,43 164,67 186,80 164,93 171,117 147,110 134,132 121,110 97,117 104,93 82,80 104,67 97,43 121,50" fill="#b6c2d2" stroke="#3f4756" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="134" cy="80" r="31" fill="#9aa7b8" stroke="#3f4756" stroke-width="5"/>
+      <circle cx="122" cy="68" r="8" fill="#e2e8f0" opacity=".8"/>`;
+    case "sickles": return `<g fill="none" stroke-linecap="round">
+      <path d="M56 160 L118 94" stroke="#2e1c0e" stroke-width="19"/>
+      <path d="M118 94 C146 58 168 54 180 74 C166 76 150 90 134 108" stroke="#8d99a8" stroke-width="15"/>
+      <path d="M118 94 C146 58 168 54 180 74 C166 76 150 90 134 108" stroke="#dfe7f0" stroke-width="9"/>
+      <path d="M72 166 L126 118" stroke="#2e1c0e" stroke-width="19"/>
+      <path d="M126 118 C156 98 178 100 184 120 C170 116 154 126 142 140" stroke="#8d99a8" stroke-width="15"/>
+      <path d="M126 118 C156 98 178 100 184 120 C170 116 154 126 142 140" stroke="#dfe7f0" stroke-width="9"/>
+      <path d="M60 156 L114 98" stroke="#7a4a21" stroke-width="10"/>
+      <path d="M76 162 L122 122" stroke="#7a4a21" stroke-width="10"/></g>`;
+    case "blaster": return `<path d="M52 160 C92 112 140 86 178 64" stroke="#a16207" stroke-width="37" stroke-linecap="round" fill="none"/>
+      <path d="M52 160 C92 112 140 86 178 64" stroke="#facc15" stroke-width="28" stroke-linecap="round" fill="none"/>
+      <path d="M66 152 C102 110 142 90 170 72" stroke="#fef08a" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M84 134 L76 168" stroke="#374151" stroke-width="17" stroke-linecap="round"/>
+      <circle cx="178" cy="64" r="11" fill="#713f12" stroke="#422006" stroke-width="4"/>
+      <circle cx="178" cy="64" r="4.5" fill="#1c0d02"/>`;
+    case "katana": return `<path d="M46 172 L90 126" stroke="#111827" stroke-width="19" stroke-linecap="round" fill="none"/>
+      <path d="M52 166 L86 130" stroke="#7f1d1d" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <ellipse cx="98" cy="117" rx="18" ry="11" transform="rotate(-42 98 117)" fill="#b45309" stroke="#6e3403" stroke-width="4"/>
+      <path d="M98 117 C126 88 150 62 166 30" stroke="#8d99a8" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <path d="M98 117 C126 88 150 62 166 30" stroke="#e3eaf4" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M104 108 C128 84 148 60 160 38" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".85"/>`;
+    case "boneaxe": return `<path d="M52 168 C84 130 116 98 146 68" stroke="#a68b5b" stroke-width="23" stroke-linecap="round" fill="none"/>
+      <path d="M52 168 C84 130 116 98 146 68" stroke="#efe6cf" stroke-width="15" stroke-linecap="round" fill="none"/>
+      <circle cx="52" cy="168" r="12" fill="#e3d5b8" stroke="#a68b5b" stroke-width="4"/>
+      <path d="M116 50 C148 26 178 42 180 74 C162 86 140 98 120 110 C110 86 108 64 116 50Z" fill="#b8c2cf" stroke="#4b5563" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M150 34 C168 44 176 58 178 72" stroke="#f1f5f9" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M140 84 C152 78 162 80 168 88 C158 96 146 96 138 90Z" fill="#b91c1c"/>`;
+    case "chainsaw": return `<g transform="rotate(-16 100 104)">
+      <rect x="116" y="94" width="80" height="21" rx="10" fill="#9aa7b8" stroke="#3f4756" stroke-width="4"/>
+      <path d="M120 115 l8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8" fill="none" stroke="#475569" stroke-width="4"/>
+      <rect x="28" y="72" width="96" height="62" rx="17" fill="#f97316" stroke="#9a3d00" stroke-width="5"/>
+      <path d="M52 74 C64 54 92 54 104 74" fill="none" stroke="#374151" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="74" cy="102" r="17" fill="#c2410c" stroke="#7c2d12" stroke-width="4"/><circle cx="74" cy="102" r="7" fill="#431407"/>
+      <rect x="34" y="86" width="24" height="13" rx="6" fill="#111827"/>
+      <path d="M96 82 l10 -10" stroke="#374151" stroke-width="7" stroke-linecap="round"/></g>`;
+    case "cannon": return `<path d="M44 170 L98 120" stroke="#3f2812" stroke-width="24" stroke-linecap="round" fill="none"/>
+      <path d="M48 166 L94 124" stroke="#7a4a21" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <polygon points="98,120 156,50 178,64 120,134" fill="#76808e" stroke="#2f3742" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse cx="167" cy="56" rx="14" ry="19" transform="rotate(-42 167 56)" fill="#111827" stroke="#4b5563" stroke-width="4"/>
+      <ellipse cx="167" cy="56" rx="6" ry="9" transform="rotate(-42 167 56)" fill="#000000"/>
+      <path d="M104 104 C88 92 84 78 90 64" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+      <polygon points="90,50 97,63 86,62 97,69 88,77 82,65 72,67 81,57 74,48" fill="#fb923c"/>
+      <circle cx="152" cy="152" r="23" fill="#374151" stroke="#111827" stroke-width="5"/><circle cx="144" cy="144" r="7" fill="#9ca3af"/>`;
+    case "doomhammer": return `<path d="M50 174 L106 116" stroke="#2e1c0e" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path d="M54 170 L102 120" stroke="#6b4226" stroke-width="13" stroke-linecap="round" fill="none"/>
+      <polygon points="52,176 38,198 68,194" fill="#c9a227" stroke="#6e4f0a" stroke-width="4"/>
+      <g transform="rotate(-40 142 68)">
+        <rect x="98" y="42" width="88" height="52" rx="10" fill="#c9a227" stroke="#6e4f0a" stroke-width="5"/>
+        <rect x="98" y="42" width="20" height="52" fill="#e3c565"/>
+        <rect x="166" y="42" width="20" height="52" fill="#e3c565"/>
+        <path d="M116 44 l8 -12 8 12Z M140 42 l8 -13 8 13Z M164 44 l8 -12 8 12Z" fill="#8a6d2f"/>
+        <circle cx="142" cy="68" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="4"/>
+      </g>`;
+    default: return "";
+  }
+}
+function weaponModelSVG(id){
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${weaponArt(id)}</svg>`;
+}
+function heldWeaponSVG(m){
+  const wid = m.dropWeapon;
+  if(!wid || m.held==="fists") return "";
+  const rotMap = {knife:-28, club:-16, blaster:-20, chainsaw:-10, katana:-32, cannon:-14};
+  const rot = rotMap[wid]!==undefined ? rotMap[wid] : -22;
+  const sc = wid==="chainsaw" ? 0.95 : 0.82;
+  return `<g id="monkeyWeapon" transform="translate(316 446) rotate(${rot}) scale(${sc}) translate(-62 -152)">${weaponArt(wid)}</g>`;
+}
+function headAccessorySVG(m){
+  let s = "";
+  if(m.accessory==="crown"){
+    s += `<g transform="rotate(-6 210 46)">
+      <polygon points="150,66 166,24 190,50 208,16 228,48 250,26 262,68" fill="#fbbf24" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="210" cy="52" r="7" fill="#ef4444"/><circle cx="182" cy="56" r="5" fill="#38bdf8"/><circle cx="238" cy="56" r="5" fill="#a855f7"/>
+      <rect x="150" y="62" width="112" height="12" rx="6" fill="#d97706"/></g>`;
+  }
+  if(m.accessory==="mohawk"){
+    s += `<path d="M192 46 L202 10 L212 38 L226 6 L230 40 L246 14 L242 52 L218 58 L196 58 Z" fill="#e63946" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  if(m.accessory==="bananaHat"){
+    s += `<g transform="translate(210 48) rotate(-8)">
+      <path d="M-34 6 C-14 -22 16 -24 36 -4" fill="none" stroke="#facc15" stroke-width="13" stroke-linecap="round"/>
+      <path d="M-30 2 C-12 -16 14 -18 32 -4" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+      <rect x="28" y="-14" width="10" height="16" rx="4" fill="#713f12" transform="rotate(28 33 -6)"/></g>`;
+  }
+  if(m.accessory==="bandana"){
+    s += `<g>
+      <path d="M122 110 Q210 44 298 110 L294 82 Q210 20 126 82 Z" fill="#d92b2b" stroke="#8f1010" stroke-width="3"/>
+      <circle cx="180" cy="68" r="5" fill="#fecaca"/><circle cx="214" cy="58" r="5" fill="#fecaca"/><circle cx="250" cy="70" r="5" fill="#fecaca"/>
+      <path d="M298 88 l34 14 -28 8 20 20 -36 -4 Z" fill="#b91c1c" stroke="#8f1010" stroke-width="3" stroke-linejoin="round"/></g>`;
+  }
+  if(m.accessory==="shades"){
+    s += `<g id="shades">
+      <rect x="146" y="104" width="60" height="40" rx="14" fill="#111827"/>
+      <rect x="214" y="104" width="60" height="40" rx="14" fill="#111827"/>
+      <rect x="202" y="116" width="16" height="7" fill="#111827"/>
+      <path d="M146 116 L116 102 M274 116 L304 102" stroke="#111827" stroke-width="6" stroke-linecap="round"/>
+      <path d="M156 134 l18 -18 M224 134 l18 -18" stroke="#e5e7eb" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <path id="shadesCrack" d="M256 108 l-8 12 11 9" stroke="#e5e7eb" stroke-width="3.5" fill="none" opacity="0"/></g>`;
+  }
+  return s;
+}
+function buildMonkeySVG(m){
+  const c = m.colors;
+  const faceFill = m.id==="shadow" ? "#ddd6e8" : m.id==="golden" ? "#ffedb8" : "#f5f2ea";
+  const bellyFill = m.id==="king" ? "#ffd76a" : faceFill;
+  const earFill = m.id==="shadow" ? "#cfc4da" : "#e4e1da";
+  const eyeFill = m.id==="shadow" ? "#160a10" : "#171310";
+  const hlFill = m.id==="shadow" ? "#ff8fa3" : "#ffffff";
+  const cape = m.cape ? `<path d="M136 246 L108 436 Q210 462 312 436 L284 246 Q210 222 136 246Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="5"/>` : "";
+  const bananaInHand = m.id==="classic" ? `<g transform="translate(82 460) rotate(-18)">
+    <path d="M-16 -6 C0 14 20 14 30 -4" fill="none" stroke="#a16207" stroke-width="15" stroke-linecap="round"/>
+    <path d="M-16 -6 C0 14 20 14 30 -4" fill="none" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-20 -10 C-4 8 16 8 26 -8" fill="none" stroke="#facc15" stroke-width="6" stroke-linecap="round"/></g>` : "";
+  const scar = m.id==="knife" ? `<path d="M252 158 l14 16 M264 154 l10 14" stroke="#c9504a" stroke-width="4" stroke-linecap="round"/>` : "";
+  const capsule = d => `<path d="${d}" fill="none" stroke="${c.dark}" stroke-width="38" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.body}" stroke-width="29" stroke-linecap="round"/>`;
+  const handAt = (x,y,fingers) => `<circle cx="${x}" cy="${y}" r="20" fill="${c.body}" stroke="${c.dark}" stroke-width="4"/>
+    <path d="${fingers}" fill="none" stroke="${c.dark}" stroke-width="15" stroke-linecap="round"/>
+    <path d="${fingers}" fill="none" stroke="${c.body}" stroke-width="10" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 420 505" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${m.name}">
+    <title>Grab and drag his arms or head!</title>
+    ${cape}
+    <!-- torso (no legs, like the reference) -->
+    <ellipse cx="210" cy="318" rx="80" ry="95" fill="${c.body}" stroke="${c.dark}" stroke-width="5"/>
+    <ellipse cx="210" cy="332" rx="47" ry="66" fill="${bellyFill}"/>
+    <circle id="stumpL" cx="142" cy="278" r="18" fill="#b91c1c" opacity="0"/>
+    <circle id="stumpL2" cx="142" cy="278" r="10" fill="#7f1d1d" opacity="0"/>
+    <circle id="stumpR" cx="278" cy="278" r="18" fill="#b91c1c" opacity="0"/>
+    <circle id="stumpR2" cx="278" cy="278" r="10" fill="#7f1d1d" opacity="0"/>
+    <!-- LEFT ARM: shoulder -> elbow -> forearm -> hand (ragdoll joints) -->
+    <g id="armL" class="limb" data-arm="L"><title>RIP LEFT ARM!</title>
+      <g id="upperL">${capsule("M142 278 L98 352")}</g>
+      <g id="foreL">
+        ${capsule("M98 352 L82 452")}
+        ${handAt(82,454,"M66 466 L52 488 M82 472 L80 496 M98 466 L110 486")}
+        ${bananaInHand}
+      </g>
+      <circle cx="98" cy="352" r="15" fill="${c.body}" stroke="${c.dark}" stroke-width="4"/>
+    </g>
+    <!-- RIGHT ARM: shoulder -> elbow -> forearm -> hand + held weapon model -->
+    <g id="armR" class="limb" data-arm="R"><title>RIP RIGHT ARM! (weapon arm)</title>
+      <g id="upperR">${capsule("M278 278 L330 340")}</g>
+      <g id="foreR">
+        ${capsule("M330 340 L316 446")}
+        ${handAt(316,448,"M300 460 L286 482 M316 466 L314 490 M332 460 L344 480")}
+        ${heldWeaponSVG(m)}
+      </g>
+      <circle cx="330" cy="340" r="15" fill="${c.body}" stroke="${c.dark}" stroke-width="4"/>
+    </g>
+    <!-- HEAD (big round head, huge black eyes — like the reference) -->
+    <g id="mHead" class="mhead"><title>Grab / drag his head!</title>
+      <ellipse cx="104" cy="132" rx="27" ry="36" fill="${earFill}" stroke="${c.dark}" stroke-width="4"/>
+      <ellipse cx="104" cy="132" rx="13" ry="20" fill="${c.dark}" opacity=".22"/>
+      <ellipse cx="316" cy="132" rx="27" ry="36" fill="${earFill}" stroke="${c.dark}" stroke-width="4"/>
+      <ellipse cx="316" cy="132" rx="13" ry="20" fill="${c.dark}" opacity=".22"/>
+      <circle cx="210" cy="128" r="98" fill="${c.body}" stroke="${c.dark}" stroke-width="5"/>
+      <path d="M210 66 C232 66 254 84 262 110 C270 136 262 164 248 186 C234 208 186 208 172 186 C158 164 150 136 158 110 C166 84 188 66 210 66Z" fill="${faceFill}"/>
+      <g id="eyeL"><ellipse cx="176" cy="126" rx="26" ry="31" fill="${eyeFill}"/><circle cx="186" cy="112" r="9" fill="${hlFill}"/><circle cx="167" cy="140" r="4" fill="${hlFill}" opacity=".9"/></g>
+      <g id="eyeR"><ellipse cx="244" cy="126" rx="26" ry="31" fill="${eyeFill}"/><circle cx="254" cy="112" r="9" fill="${hlFill}"/><circle cx="235" cy="140" r="4" fill="${hlFill}" opacity=".9"/></g>
+      <g id="deadEyes" opacity="0" stroke="#1d1712" stroke-width="7" stroke-linecap="round">
+        <path d="M161 111 L191 141 M191 111 L161 141"/><path d="M229 111 L259 141 M259 111 L229 141"/>
+      </g>
+      <path id="browL" d="M150 88 L198 98" fill="none" stroke="#241a12" stroke-width="6" stroke-linecap="round" opacity="0"/>
+      <path id="browR" d="M270 88 L222 98" fill="none" stroke="#241a12" stroke-width="6" stroke-linecap="round" opacity="0"/>
+      <circle cx="203" cy="166" r="3.5" fill="#2b2118"/><circle cx="217" cy="166" r="3.5" fill="#2b2118"/>
+      <path id="mouthPath" d="M187 187 L233 184" fill="none" stroke="#241a12" stroke-width="6" stroke-linecap="round"/>
+      <g id="mouthOpen" opacity="0">
+        <ellipse cx="210" cy="192" rx="17" ry="20" fill="#450a0a"/>
+        <ellipse cx="210" cy="203" rx="11" ry="7" fill="#f472b6"/>
+        <path d="M198 176 l6 10 6-8 M216 176 l6 10 6-8" fill="#ffffff"/>
+      </g>
+      ${scar}
+      <g id="sweat" opacity="0">
+        <path d="M116 62 q10 16 0 24 q-10 -8 0 -24Z" fill="#7dd3fc"/>
+        <path d="M304 56 q9 14 0 21 q-9 -7 0 -21Z" fill="#7dd3fc"/>
+      </g>
+      <g id="dizzyStars" opacity="0">
+        <text x="150" y="42" font-size="26">⭐</text><text x="202" y="20" font-size="26">⭐</text><text x="256" y="42" font-size="26">⭐</text>
+      </g>
+      ${headAccessorySVG(m)}
+    </g>
+  </svg>`;
+}
+
+/* ---------------- RAGDOLL PHYSICS (sandbox body) ---------------- */
+let phys = null, physEl = null, rafId = null, lastFrame = 0, lastThud = 0, badgeShown = null;
+function initPhysics(){
+  phys = {x:0, y:-230, vx:0, vy:3, rot:-7, vr:0, noFallUntil: performance.now()+2800};
+  M.limbs = {aL:-8,vL:0,aLL:14,vLL:0,aR:10,vR:0,aRL:-16,vRL:0,aH:-4,vH:0,
+             p1:Math.random()*6, p2:Math.random()*6};
+  if(!rafId){ lastFrame = performance.now(); rafId = requestAnimationFrame(stepPhysics); }
+}
+function limbFlail(power){
+  if(!M || !M.limbs) return;
+  const L = M.limbs, p = power||8;
+  if(M.arms.L){ L.vL += (Math.random()*2-1)*p; L.vLL += (Math.random()*2-1)*p*1.4; }
+  if(M.arms.R){ L.vR += (Math.random()*2-1)*p; L.vRL += (Math.random()*2-1)*p*1.4; }
+  L.vH += (Math.random()*2-1)*p*0.7;
+}
+function headImpulse(impact){
+  if(M && M.limbs) M.limbs.vH += (Math.random()<0.5?-1:1)*Math.min(13, impact*0.55);
+}
+function fallDamage(impact){
+  if(!M || M.dead) return;
+  const dmg = clamp(Math.round((impact-14)*0.8), 3, 26);
+  applyDamageToMonkey(dmg);
+  addPool(6);
+  const c = centerOf(monkeyWrap);
+  floater(`💥 -${dmg}`, c.x, c.y-60, "#fca5a5");
+  burstAt(c.x, c.y+60, ["🩸","●"], 8);
+  log(`💥 ${M.name} SLAMS into the floor for <b>${dmg}</b> fall damage! Ragdoll physics: 1, Monkey: 0.`, "bad");
+  if(M.hp <= 0){ killMonkey("slain"); return; }
+  hurtLine();
+}
+function springLimb(aKey, vKey, rest, dt, stiff, damp){
+  const L = M.limbs;
+  L[vKey] = (L[vKey] + (rest - L[aKey])*stiff*dt) * Math.pow(damp, dt);
+  L[aKey] += L[vKey]*dt;
+}
+function updateLimbs(now, dt){
+  if(!M || !M.limbs) return;
+  const L = M.limbs, t = now*0.001;
+  const air = phys && !M.caught && !dragState && phys.y < 28;
+  const trail = air ? clamp(-phys.vx*0.5, -26, 26) : 0;
+  const struggle = (M.caught && !M.dead) ? Math.sin(now*0.021)*13 : 0;
+  const struggle2 = (M.caught && !M.dead) ? Math.cos(now*0.027)*16 : 0;
+  const deadBend = M.dead ? 55 : 0;
+  springLimb("aL","vL",  -5 + Math.sin(t*1.7+L.p1)*3 + trail + struggle, dt, 0.05, 0.88);
+  springLimb("aLL","vLL", 10 + Math.sin(t*2.1+L.p2)*4 + trail*1.4 + struggle2 + deadBend, dt, 0.055, 0.86);
+  springLimb("aR","vR",   6 + Math.cos(t*1.5+L.p2)*3 + trail - struggle, dt, 0.05, 0.88);
+  springLimb("aRL","vRL", -12 + Math.cos(t*2.3+L.p1)*4 - trail*1.4 - struggle2 - deadBend, dt, 0.055, 0.86);
+  const headRest = clamp(phys ? -phys.vx*0.5 : 0, -22, 22) + Math.sin(t*1.3)*2 + (M.dead?30: M.ko?16:0);
+  springLimb("aH","vH", headRest, dt, 0.06, 0.85);
+  const q = id => document.getElementById(id);
+  const armL=q("armL"), foreL=q("foreL"), armR=q("armR"), foreR=q("foreR"), head=q("mHead");
+  if(armL) armL.setAttribute("transform", `rotate(${L.aL.toFixed(2)} 142 278)`);
+  if(foreL) foreL.setAttribute("transform", `rotate(${L.aLL.toFixed(2)} 98 352)`);
+  if(armR) armR.setAttribute("transform", `rotate(${L.aR.toFixed(2)} 278 278)`);
+  if(foreR) foreR.setAttribute("transform", `rotate(${L.aRL.toFixed(2)} 330 340)`);
+  if(head && !M.headRipped) head.setAttribute("transform", `rotate(${L.aH.toFixed(2)} 210 226)`);
+}
+function stepPhysics(now){
+  rafId = requestAnimationFrame(stepPhysics);
+  if(!phys || !M || !physEl){ lastFrame = now; return; }
+  const dt = clamp(((now-lastFrame)/16.7) || 1, 0.4, 2.5);
+  lastFrame = now;
+  const P = phys;
+  const stageW = stageEl.offsetWidth, stageH = stageEl.offsetHeight;
+  const monW = monkeyWrap.offsetWidth || 340;
+  if(dragState){
+    const tx = (dragState.sx||0) + dragState.dx*0.55;
+    const ty = (dragState.sy||0) + dragState.dy*0.55;
+    const ox = P.x, oy = P.y;
+    const k = Math.min(1, 0.35*dt);
+    P.x += (tx-P.x)*k; P.y += (ty-P.y)*k;
+    P.vx = (P.x-ox)/dt; P.vy = (P.y-oy)/dt;
+    P.rot = clamp(P.vx*0.22, -16, 16);
+  }else if(M.caught && !M.dead){
+    P.vy = 0;
+    P.x += (0-P.x)*0.08*dt; P.y += (0-P.y)*0.08*dt;
+    P.vx *= Math.pow(0.8, dt);
+    P.rot += (0-P.rot)*0.1*dt;
+  }else{
+    P.vy += 0.45*dt;
+    P.x += P.vx*dt; P.y += P.vy*dt;
+    P.vx *= Math.pow(0.995, dt);
+    const floorY = 30;
+    const maxX = Math.max(40, (stageW-monW)/2 - 6);
+    if(P.y > floorY){
+      const impact = P.vy;
+      P.y = floorY;
+      if(impact > 9){ limbFlail(Math.min(16, impact*0.7)); headImpulse(impact); if(impact > 11 && now-lastThud > 240){ lastThud = now; sfx.hit(); } }
+      P.vy = impact > 4 ? -impact*0.42 : 0;
+      P.vx *= 0.68;
+      if(impact > 16.5 && !M.dead && !M.caught && now > (P.noFallUntil||0)) fallDamage(impact);
+    }
+    if(P.x > maxX){ P.x = maxX; if(Math.abs(P.vx) > 7){ limbFlail(8); sfx.hit(); } P.vx *= -0.52; }
+    if(P.x < -maxX){ P.x = -maxX; if(Math.abs(P.vx) > 7){ limbFlail(8); sfx.hit(); } P.vx *= -0.52; }
+    if(P.y < -(stageH*0.6)){ P.y = -(stageH*0.6); P.vy *= -0.4; }
+    const rotRest = M.dead ? 18 : M.ko ? -10 : clamp(P.vx*0.3, -14, 14);
+    P.vr = (P.vr + (rotRest-P.rot)*0.03*dt) * Math.pow(0.92, dt);
+    P.rot += P.vr*dt;
+    if(P.y >= floorY-0.01 && P.vy === 0) P.rot += (0-P.rot)*0.06*dt;
+  }
+  physEl.style.transform = `translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px) rotate(${P.rot.toFixed(2)}deg)`;
+  const bp = $("bloodPool");
+  if(bp) bp.style.marginLeft = P.x.toFixed(0)+"px"; // cranberry juice follows the ragdoll
+  updateLimbs(now, dt);
+}
+
+/* ---------------- BLOOD POOL / FALLEN LIMBS ---------------- */
+function renderPool(){
+  const pool = $("bloodPool");
+  if(!M || poolLevel<=0){ pool.style.opacity = 0; pool.style.width = "0px"; pool.style.marginLeft = "0px"; return; }
+  const w = clamp(110 + poolLevel*2.6, 110, 380);
+  pool.style.width = w+"px"; pool.style.opacity = 1;
+}
+function spawnSplatters(n){
+  const c = centerOf(monkeyWrap);
+  for(let i=0;i<n;i++){
+    const s = document.createElement("div");
+    s.className = "splat";
+    const sz = rand(5,17);
+    s.style.width = sz+"px"; s.style.height = sz*0.7+"px";
+    s.style.left = (c.x + rand(-150,150))+"px";
+    s.style.top = (stageEl.offsetHeight - rand(48,78))+"px";
+    document.querySelectorAll("#bloodPool")[0].parentNode.insertBefore(s, $("bloodPool").nextSibling);
+    setTimeout(()=>{ s.style.opacity="0.85"; }, 10);
+    setTimeout(()=>s.remove(), 9000);
+  }
+}
+function spawnFallenLimb(side){
+  const bodyColor = M ? M.colors.body : "#55c22e";
+  const faceColor = M ? M.colors.body : "#55c22e"; // reference hands are green, not grey
+  const d = document.createElement("div");
+  d.className = "fallen-limb" + (side==="R" ? " flipped" : "");
+  d.style.bottom = rand(46,60)+"px";
+  d.style[side==="L" ? "left" : "right"] = rand(4,10)+"%";
+  d.style.transform = `rotate(${rand(-160,-115)}deg)`;
+  d.innerHTML = `<svg viewBox="0 0 140 60" xmlns="http://www.w3.org/2000/svg">
+    <path d="M6 30 C40 14 92 12 122 26" fill="none" stroke="${bodyColor}" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="126" cy="28" r="15" fill="${faceColor}"/>
+    <path d="M132 18 l14 -6 M138 28 l16 -1 M132 38 l13 7" stroke="${faceColor}" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="8" cy="30" r="12" fill="#b91c1c"/><circle cx="8" cy="30" r="6" fill="#7f1d1d"/>
+    <ellipse cx="60" cy="46" rx="34" ry="8" fill="#9f0714" opacity=".8"/></svg>`;
+  $("fallenLimbs").appendChild(d);
+  const c = centerOf(monkeyWrap);
+  burstAt(c.x, stageEl.offsetHeight-90, ["🩸","●","🔴"], 10);
+}
+
+/* ---------------- RENDER UI ---------------- */
+function renderHUD(){
+  $("hudCoins").textContent = fmt(S.coins);
+  $("hudKills").textContent = fmt(S.kills);
+  $("hudRips").textContent = fmt(S.rips);
+  $("hudSpared").textContent = fmt(S.spared);
+  $("hudLevel").textContent = S.level;
+  const pct = clamp(S.playerHP/S.maxHP*100, 0, 100);
+  $("playerHpFill").style.width = pct+"%";
+  $("playerHpText").textContent = `${Math.ceil(S.playerHP)}/${S.maxHP}`;
+  const w = WEAPONS[S.equipped];
+  const wr = weaponRange(S.equipped);
+  $("playerWeaponText").textContent = `${w.name} Lv${S.weapons[S.equipped]||1} · ${wr[0]}–${wr[1]} dmg`;
+  if(badgeShown !== S.equipped){ badgeShown = S.equipped; $("weaponBadge").innerHTML = weaponModelSVG(S.equipped); }
+  $("soundBtn").textContent = S.sound ? "🔊" : "🔇";
+  const healBtn = $("healBtn");
+  healBtn.disabled = S.playerHP >= S.maxHP || S.coins < 75 || actionBusy || !!M && M.dead;
+  healBtn.textContent = S.playerHP >= S.maxHP ? "🍌 Full belly!" : `🍌 Eat Banana — Heal 35 HP · 75🪙`;
+}
+function renderMonkeyHud(){
+  const hud = $("monkeyHud");
+  if(!M){ hud.classList.add("hidden"); return; }
+  hud.classList.remove("hidden");
+  $("monkeyHudName").innerHTML = `🐒 ${M.name} <span class="rarity-tag" style="--r:var(--r-${M.rarity})">${RARITY_LABEL[M.rarity]}</span>`;
+  $("monkeyHpText").textContent = `${Math.max(0,Math.ceil(M.hp))}/${M.maxHp}`;
+  $("monkeyHpFill").style.width = clamp(M.hp/M.maxHp*100,0,100)+"%";
+  const arms = `${M.arms.L?"🦾":"❌"} ${M.arms.R?"🦾":"❌"}`;
+  $("monkeyHudSub").textContent = `${arms} · ${M.weaponName} · ${M.personality}${M.caught?` · ✋ CAUGHT — struggle ${Math.round(M.struggle||0)}%`:""}`;
+}
+function armChance(){
+  if(!M) return 0;
+  const w = WEAPONS[S.equipped];
+  let c = w.rip;
+  if(M.hp < M.maxHp*0.4) c += 12;
+  if(!M.arms.L || !M.arms.R) c += 8;
+  if(M.caught) c += 15;
+  return clamp(Math.round(c), 5, 92);
+}
+function headChance(){
+  if(!M) return 0;
+  const w = WEAPONS[S.equipped];
+  let c = w.head + (1 - M.hp/M.maxHp)*42;
+  c += ((!M.arms.L?1:0) + (!M.arms.R?1:0)) * 10;
+  if(M.caught) c += 12;
+  if(M.rarity==="legendary") c -= 8;
+  return clamp(Math.round(c), 8, 94);
+}
+function spareOffer(){
+  if(!M) return 0;
+  let v = M.payout * (0.65 + (1 - M.hp/M.maxHp)*0.75);
+  if(M.personality==="Greedy") v *= 1.25;
+  if(M.personality==="Royal") v *= 0.9;
+  return Math.round(v);
+}
+function koChance(){
+  if(!M) return 0;
+  let c = 22 + (1 - M.hp/M.maxHp)*52 + ((!M.arms.L?1:0) + (!M.arms.R?1:0))*8;
+  if(M.caught) c += 15;
+  if(["club","mace","doomhammer"].includes(S.equipped)) c += 10;
+  if(M.rarity==="epic") c -= 5;
+  if(M.rarity==="legendary") c -= 10;
+  return clamp(Math.round(c), 10, 96);
+}
+function koPayout(){
+  if(!M) return 0;
+  return Math.round(M.payout*0.75 + (1 - M.hp/M.maxHp)*M.payout*0.2);
+}
+function renderControls(){
+  syncCaughtVisual();
+  const has = !!M && !M.dead;
+  $("fightControls").classList.toggle("hidden", !has);
+  $("clickHint").classList.toggle("hidden", !has);
+  const sb = $("searchBtn");
+  sb.disabled = !!M || searching || actionBusy;
+  sb.classList.toggle("pulse", !M && !searching);
+  sb.innerHTML = searching ? "🔍 DRAGGING ONE IN…<small>THE DARK ROOM IS LISTENING</small>"
+    : M ? "🐒 HE'S IN THE ROOM<small>HE'S ALL YOURS, MONSTER</small>"
+    : "🔍 SEARCH FOR MONKEYS!<small>FREE · TAKES ~3 SECONDS · ROLL A RANDOM MONKEY</small>";
+  // shop buttons
+  $("pullWeapon1").disabled = searching || summonOpen || S.coins < 250;
+  $("pullWeapon10").disabled = searching || summonOpen || S.coins < 2000;
+  $("pullMonster1").disabled = searching || summonOpen || S.coins < 400;
+  $("pullMonster10").disabled = searching || summonOpen || S.coins < 3200;
+
+  if(has){
+    const w = WEAPONS[S.equipped], wr = weaponRange(S.equipped);
+    const dis = actionBusy;
+    $("attackBtn").disabled = dis;
+    $("attackBtn").innerHTML = `⚔️ ATTACK<small>${w.name} · ${wr[0]}–${wr[1]} dmg</small>`;
+    const catchBtn = $("catchBtn");
+    catchBtn.disabled = dis;
+    catchBtn.classList.toggle("held", !!M.caught);
+    catchBtn.innerHTML = M.caught ? `✋ LET GO!<small>release him · struggle ${Math.round(M.struggle||0)}%</small>` : `✋ CATCH HIM!<small>grab him — stops counterattacks</small>`;
+    const koBtn = $("koBtn");
+    koBtn.disabled = dis;
+    koBtn.innerHTML = `💫 KNOCK OUT<small>${koChance()}% · he lives, you loot ${fmt(koPayout())}🪙</small>`;
+    const lBtn = $("ripLBtn"), rBtn = $("ripRBtn");
+    lBtn.disabled = dis || !M.arms.L;
+    rBtn.disabled = dis || !M.arms.R;
+    lBtn.innerHTML = M.arms.L ? `🦾 RIP LEFT ARM<small>${armChance()}% · trophy +${Math.round(M.payout*.3)}🪙</small>` : `❌ LEFT ARM OFF<small>already ripped!</small>`;
+    rBtn.innerHTML = M.arms.R ? `🦾 RIP RIGHT ARM<small>${armChance()}% · his weapon arm!</small>` : `❌ RIGHT ARM OFF<small>already ripped!</small>`;
+    $("ripHeadBtn").innerHTML = `💀 RIP HEAD!<small>${headChance()}% · INSTANT KILL + BONUS</small>`;
+    $("ripHeadBtn").disabled = dis;
+    const oneArmed = !M.arms.L || !M.arms.R;
+    $("spareBtn").innerHTML = oneArmed
+      ? `🏃 LET HIM RUN AWAY!<small>one-armed… he pays you ${fmt(spareOffer())}🪙 &amp; escapes</small>`
+      : `🏃 SPARE / LET HIM RUN<small>he pays you ${fmt(spareOffer())}🪙 &amp; escapes</small>`;
+    $("spareBtn").disabled = dis;
+    $("fleeBtn").disabled = dis;
+  }
+  renderHUD();
+}
+function rarityCardHTML(icon, name, rarity){
+  return `<span class="rarr">${RARITY_LABEL[rarity]}</span><div class="ic">${icon}</div><div class="nm">${name}</div>`;
+}
+function renderWeaponCards(){
+  const box = $("weaponCards"); box.innerHTML = "";
+  Object.values(WEAPONS).forEach(w=>{
+    const owned = !!S.weapons[w.id];
+    const lv = S.weapons[w.id]||1;
+    const r = owned ? weaponRange(w.id) : w.dmg;
+    const d = document.createElement("div");
+    d.className = "card rarity-"+w.rarity + (owned?"":" locked");
+    d.style.setProperty("--r", `var(--r-${w.rarity})`);
+    d.innerHTML = `<span class="rarr">${RARITY_LABEL[w.rarity]}</span><div class="ic weapon-model">${weaponModelSVG(w.id)}</div><div class="nm">${owned? w.name : "??? Locked"}</div>` +
+      `<div class="stats">${r[0]}–${r[1]} dmg · rip ${w.rip}%${w.stun?` · stun ${Math.round(w.stun*100)}%`:""}<br>${w.desc}</div>` +
+      (owned ? `<span class="lvl-badge">Lv ${lv}</span><button data-equip="${w.id}" class="${S.equipped===w.id?"equipped":""}">${S.equipped===w.id?"EQUIPPED ✓":"EQUIP"}</button>`
+               : `<span class="lvl-badge" style="background:#1f2937;border-color:#4b5563;color:#9ca3af">summon to unlock</span>`);
+    box.appendChild(d);
+  });
+  box.querySelectorAll("[data-equip]").forEach(b=>b.addEventListener("click", ()=>{
+    S.equipped = b.dataset.equip; save(); sfx.click();
+    log(`You brandish your <b>${WEAPONS[S.equipped].name}</b>!`, "sys");
+    renderWeaponCards(); renderControls();
+  }));
+  $("pityWeapon").textContent = `✨ Epic pity: ${S.pityW} / 25 (guaranteed Epic+ soon)`;
+}
+function renderAllyCards(){
+  const box = $("allyCards"); box.innerHTML = "";
+  Object.values(ALLIES).forEach(a=>{
+    const owned = !!S.allies[a.id];
+    const lv = S.allies[a.id]||1;
+    const r = owned ? allyRange(a.id) : a.dmg;
+    const d = document.createElement("div");
+    d.className = "card rarity-"+a.rarity + (owned?"":" locked");
+    d.style.setProperty("--r", `var(--r-${a.rarity})`);
+    d.innerHTML = rarityCardHTML(a.icon, owned? a.name : "??? Locked", a.rarity) +
+      `<div class="stats">${r[0]}–${r[1]} dmg / 4s<br>${a.desc}</div>` +
+      (owned ? `<span class="lvl-badge">Lv ${lv} · FIGHTING FOR YOU</span>` : `<span class="lvl-badge" style="background:#1f2937;border-color:#4b5563;color:#9ca3af">summon to unlock</span>`);
+    box.appendChild(d);
+  });
+  $("pityMonster").textContent = `✨ Epic pity: ${S.pityM} / 20 (guaranteed Epic+ soon)`;
+  // stage badges
+  const bb = $("allyBadges"); bb.innerHTML = "";
+  Object.keys(S.allies).forEach((id,i)=>{
+    const a = ALLIES[id]; if(!a) return;
+    const r = allyRange(id);
+    const d = document.createElement("div");
+    d.className = "ally-badge"; d.dataset.ally = id;
+    d.style.setProperty("--r", `var(--r-${a.rarity})`);
+    d.style.animationDelay = (i*0.35)+"s";
+    d.title = `${a.name} Lv${S.allies[id]} · ${r[0]}–${r[1]} dmg`;
+    d.innerHTML = `${a.icon}<span>${r[0]}–${r[1]}</span>`;
+    bb.appendChild(d);
+  });
+}
+function renderMonkeyDex(){
+  const box = $("monkeyDex"); box.innerHTML = "";
+  MONKEYS.forEach(t=>{
+    const found = S.discovered.includes(t.id);
+    const d = document.createElement("div");
+    d.className = "card rarity-"+t.rarity + (found?"":" locked");
+    d.style.setProperty("--r", `var(--r-${t.rarity})`);
+    d.innerHTML = found
+      ? rarityCardHTML("🐒", t.name, t.rarity) +
+        `<div class="stats">${t.hp} HP · pays ~${fmt(t.payout)}🪙<br>attacks with ${t.weaponName}<br><i>"${t.personality} energy"</i></div>
+         <span class="lvl-badge" style="background:#14532d;border-color:#22c55e;color:#bbf7d0">DISCOVERED ✓</span>`
+      : rarityCardHTML("🐒", "??? Unknown Monkey", t.rarity) +
+        `<div class="stats">Keep searching the jungle…<br>${RARITY_LABEL[t.rarity]} rarity</div>
+         <span class="lvl-badge" style="background:#1f2937;border-color:#4b5563;color:#9ca3af">UNDISCOVERED</span>`;
+    box.appendChild(d);
+  });
+}
+function renderAll(){ renderWeaponCards(); renderAllyCards(); renderMonkeyDex(); renderControls(); renderMonkeyHud(); }
+
+/* ---------------- MONKEY LIFECYCLE ---------------- */
+function rollMonkeyTemplate(){
+  const total = MONKEYS.reduce((s,m)=>s+m.weight,0);
+  let r = Math.random()*total;
+  for(const m of MONKEYS){ r -= m.weight; if(r <= 0) return m; }
+  return MONKEYS[0];
+}
+function spawnMonkey(t){
+  M = Object.assign({}, t, {
+    maxHp: t.hp, hp: t.hp, dead:false, ko:false,
+    caught:false, struggle:0,
+    struggleRate: t.rarity==="legendary"?42 : t.rarity==="epic"?34 : t.rarity==="rare"?28 : 24,
+    arms:{L:true, R:true}
+  });
+  poolLevel = 6;
+  monkeyWrap.innerHTML = `<div id="monkeyPhysics">${buildMonkeySVG(M)}</div>`;
+  physEl = $("monkeyPhysics");
+  monkeyWrap.style.width = t.size+"px";
+  monkeyWrap.classList.remove("hidden","dead-body","flee-away");
+  monkeyWrap.classList.remove("caught","ko-body");
+  monkeyWrap.classList.add("idle");
+  stageEl.classList.remove("hands-caught","hands-reach","dragging");
+  monkeyWrap.style.translate = "";
+  $("fallenLimbs").innerHTML = "";
+  document.querySelectorAll(".splat").forEach(s=>s.remove());
+  renderPool(); renderMonkeyHud(); renderControls();
+  initPhysics(); // ragdoll drop-in: he falls, bounces, limbs flop
+  floater("🐒💨", centerOf(monkeyWrap).x, centerOf(monkeyWrap).y-60, "#fff");
+  if(t.rarity!=="common"){
+    showBanner(RARITY_LABEL[t.rarity].toUpperCase()+"!", `A wild ${t.name} appeared!`);
+    if(t.rarity==="epic"||t.rarity==="legendary") sfx.epic(); else sfx.summon();
+  }
+  log(`<b>${t.name}</b> appeared! <span style="color:var(--r-${t.rarity})">${RARITY_LABEL[t.rarity]}</span> — HP ${t.hp}, armed with ${t.weaponName}.`, "sys");
+  const braveish = ["Brave","Gangster","Royal","Chaos"].includes(t.personality);
+  setTimeout(()=>{ if(M && !M.dead && !M.caught){ say(pick((LINES[t.personality]||LINES.Coward).spawn), braveish? "angry":"scared"); setExpression(braveish? "angry":"normal"); if(!braveish) setExpression("scared"); } }, 650);
+  setTimeout(()=>monkeyWrap.classList.remove("spawn"), 750);
+}
+function clearMonkey(){
+  M = null; poolLevel = 0;
+  phys = null; physEl = null;
+  monkeyWrap.classList.add("hidden");
+  monkeyWrap.classList.remove("idle","hit","enemy-lunge","scared-shake","dead-body","flee-away","caught","ko-body");
+  monkeyWrap.style.translate = "";
+  stageEl.classList.remove("hands-caught","hands-reach","dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.innerHTML = "";
+  $("speech").classList.add("hidden");
+  $("fallenLimbs").innerHTML = "";
+  document.querySelectorAll(".splat").forEach(s=>s.remove());
+  renderPool(); renderMonkeyHud(); renderControls();
+}
+function checkLevelUp(){
+  const newLv = Math.floor(S.kills/4) + 1;
+  if(newLv > S.level){
+    S.level = newLv; S.maxHP += 15;
+    S.playerHP = Math.min(S.maxHP, S.playerHP + 50);
+    showBanner("⭐ LEVEL UP! ⭐", `You are now Lv ${S.level} · Max HP ${S.maxHP}`);
+    sfx.epic();
+    log(`⭐ <b>LEVEL UP!</b> You are now Lv ${S.level}! Max HP +15, healed 50.`, "good");
+  }
+}
+function rollMonkeyDrop(chanceMult){
+  if(!M || !M.dropWeapon) return;
+  if(Math.random() >= M.dropChance*(chanceMult||1)) return;
+  const wid = M.dropWeapon, w = WEAPONS[wid];
+  const c = centerOf(monkeyWrap);
+  if(!S.weapons[wid]){
+    S.weapons[wid] = 1;
+    log(`🎁 ${M.name} dropped its <b>${w.name}</b>! Looted straight into your claws!`, "good");
+    floater(`LOOTED: ${w.name}!`, c.x, c.y-90, "#86efac");
+    if(weaponScore(wid) > weaponScore(S.equipped)){ S.equipped = wid; log(`Auto-equipped the <b>${w.name}</b> (stronger!).`,"sys"); }
+  }else{
+    S.weapons[wid]++; S.coins += 120;
+    log(`🎁 Duplicate <b>${w.name}</b> drop! Upgraded to Lv${S.weapons[wid]} +120🪙 salvage.`, "good");
+  }
+  save();
+}
+function awardKillPayout(cause){
+  let pay = M.payout;
+  let bonus = 0;
+  if(cause==="head"){ bonus = Math.round(M.payout*0.6); pay += bonus; }
+  S.coins += pay; S.kills++; checkLevelUp();
+  const c = centerOf(monkeyWrap);
+  floater(`+${fmt(pay)}🪙`, c.x, c.y-40, "#fcd34d");
+  burstAt(c.x, c.y+50, ["🪙","✨","💛"], 10);
+  sfx.coin();
+  log(`💀 ${M.name} is done! You earned <b class="gold">${fmt(pay)}🪙</b>${cause==="head"?` (incl. ${fmt(bonus)}🪙 HEAD-RIP BONUS!)`:""}. ${M.rarity==="legendary"?"What a legend. Literally.":""}`, "gold");
+  rollMonkeyDrop(1);
+  save();
+}
+async function killMonkey(cause){
+  if(!M || M.dead) return;
+  M.dead = true; M.hp = 0;
+  renderMonkeyHud(); renderControls();
+  const c = centerOf(monkeyWrap);
+  if(cause==="head"){
+    S.rips++; save();
+    M.headRipped = true; // physics loop stops posing the head; the fall tween owns it now
+    sfx.headRip(); sfx.scream();
+    say(pick((LINES[M.personality]||LINES.Coward).death), "scream");
+    await animateHeadFall();
+    setExpression("dead");
+    poolLevel = 100; renderPool(); spawnSplatters(14);
+    burstAt(c.x, c.y+60, ["🩸","💥","🔴"], 22);
+    stageShake();
+    showBanner("💀 HEAD RIPPED OFF! 💀", "The jungle goes silent… then gagging sounds.");
+    awardKillPayout("head");
+    monkeyWrap.classList.add("dead-body");
+    await sleep(1700);
+  }else{
+    sfx.bigHit(); sfx.scream();
+    setExpression("dead");
+    say(pick((LINES[M.personality]||LINES.Coward).death), "dead");
+    burstAt(c.x, c.y, ["🩸","💫","🔴"], 14);
+    monkeyWrap.classList.add("dead-body");
+    stageShake();
+    awardKillPayout(cause);
+    await sleep(1500);
+  }
+  clearMonkey();
+  renderAll();
+}
+function animateHeadFall(){
+  return new Promise(res=>{
+    const head = $("mHead"); if(!head) return res();
+    const t0 = performance.now(), dur = 780;
+    (function frame(now){
+      const t = clamp((now-t0)/dur, 0, 1), e = t*t;
+      head.setAttribute("transform", `translate(${36*e} ${240*e}) rotate(${78*e} 210 128)`);
+      if(t < 1) requestAnimationFrame(frame); else res();
+    })(t0);
+  });
+}
+
+/* ---------------- COMBAT CORE ---------------- */
+function addPool(n){ poolLevel = clamp(poolLevel + n, 0, 100); renderPool(); }
+function applyDamageToMonkey(dmg){
+  M.hp -= dmg;
+  addPool(dmg*0.4 + rand(2,7));
+  renderMonkeyHud();
+}
+function playerLunge(big){
+  const wb = $("weaponBadge");
+  wb.classList.remove("swing");
+  void wb.offsetWidth;
+  wb.classList.add("swing");
+  if(phys && M && !dragState){
+    if(!M.caught) phys.vy -= big?8:5;
+    phys.vx += rand(-3,3);
+  }
+  limbFlail(big?11:7);
+  if(big) stageShake();
+}
+function monkeyHitFx(){
+  monkeyWrap.classList.remove("hit"); void monkeyWrap.offsetWidth;
+  monkeyWrap.classList.add("hit");
+  setTimeout(()=>monkeyWrap.classList.remove("hit"), 380);
+}
+async function ripArmSuccess(side){
+  if(!M || M.dead || !M.arms[side]) return false;
+  M.arms[side] = false;
+  S.rips++;
+  const trophy = Math.round(M.payout*0.3);
+  S.coins += trophy;
+  const armEl = $(side==="L" ? "armL" : "armR");
+  const stump = $(side==="L" ? "stumpL" : "stumpR"), stump2 = $(side==="L" ? "stumpL2" : "stumpR2");
+  if(armEl) armEl.style.display = "none";
+  if(stump) stump.setAttribute("opacity","1"); if(stump2) stump2.setAttribute("opacity","1");
+  if(side==="R"){ const wEl = $("monkeyWeapon"); if(wEl) wEl.style.display = "none"; }
+  const crack = $("shadesCrack"); if(crack) crack.setAttribute("opacity","1");
+  spawnFallenLimb(side);
+  sfx.rip(); sfx.scream(); stageShake();
+  addPool(38); spawnSplatters(7);
+  const c = centerOf(monkeyWrap);
+  floater("🦾 RIP!", c.x, c.y-30, "#fca5a5");
+  floater(`+${trophy}🪙 trophy`, c.x, c.y+10, "#fcd34d");
+  log(`🦾 You <b>RIPPED OFF</b> ${M.name}'s ${side==="L"?"LEFT":"RIGHT"} ARM! Trophy: <b class="gold">+${trophy}🪙</b>. Cranberry juice everywhere!`, "bad");
+  say(pick((LINES[M.personality]||LINES.Coward).armless), "scream");
+  applyDamageToMonkey(rand(14,24));
+  if(M.hp <= 0){ save(); await killMonkey("slain"); return true; }
+  renderControls(); save();
+  await sleep(750);
+  if(M && !M.dead) hurtLine();
+  return false;
+}
+async function monkeyTurn(heavy){
+  if(!M || M.dead) return;
+  const monkeyAlive = () => M && !M.dead;
+  await sleep(620);
+  if(!monkeyAlive()) return;
+  // dizzy monsters sometimes whiff
+  if(Math.random() < 0.12 && !heavy){
+    say("*wobbles* …I'm just gonna sit here a sec…", "dizzy");
+    log(`💫 ${M.name} is too dizzy and whiffs the attack!`, "good");
+    await sleep(500); if(monkeyAlive()) setExpression(M.hp < M.maxHp*0.4 ? "scared" : "hurt");
+    return;
+  }
+  monkeyWrap.classList.remove("enemy-lunge"); void monkeyWrap.offsetWidth;
+  monkeyWrap.classList.add("enemy-lunge");
+  if(M.held==="chainsaw"){ sfx.chainsaw(); stageShake(); showBanner("CHAINSAW CHOWY ATTACKS!",""); }
+  // damage
+  let lo = M.dmg[0], hi = M.dmg[1];
+  let mult = 1;
+  if(!M.arms.R) mult = 0.35;            // weapon arm gone
+  else if(!M.arms.L) mult = 0.8;
+  if(heavy) mult *= 1.45;
+  const dmg = Math.max(1, Math.round(rand(lo,hi)*mult));
+  S.playerHP -= dmg;
+  $("playerWrap").classList.remove("hurt"); void $("playerWrap").offsetWidth;
+  $("playerWrap").classList.add("hurt");
+  setTimeout(()=>$("playerWrap").classList.remove("hurt"), 420);
+  const pc = centerOf($("weaponBadge"));
+  floater(`-${dmg} HP`, pc.x+40, pc.y-30, "#fca5a5");
+  burstAt(pc.x+60, pc.y, ["💥","⭐","🪙"], 6);
+  if(M.held==="chainsaw") sfx.bigHit(); else sfx.hit();
+  log(`${M.name} hits you with its <b>${M.weaponName}</b> for <b class="bad">${dmg} HP</b>${heavy?" (enraged!)":""}${!M.arms.R?" — weak because its weapon arm is GONE!":""}`, "bad");
+  // attack speech (sometimes)
+  if(Math.random() < 0.65 && monkeyAlive()){
+    const L = LINES[M.personality] || LINES.Coward;
+    const prevExpr = M.hp < M.maxHp*0.4 ? "scared" : "angry";
+    say(pick(L.attack), prevExpr);
+  }
+  renderHUD(); save();
+  await sleep(650);
+  if(monkeyAlive() && M.hp < M.maxHp*0.4) setExpression("scared");
+  if(S.playerHP <= 0){ S.playerHP = 0; renderHUD(); playerDies(); }
+  renderControls();
+}
+function playerDies(){
+  const lost = Math.max(25, Math.floor(S.coins*0.15));
+  $("deathText").innerHTML = `You wake up in the dirt, covered in banana peels. The monkey took <b style="color:#ffd76a">${fmt(lost)}🪙</b> and fled into the jungle…`;
+  $("deathModal").classList.remove("hidden");
+  sfx.bigHit();
+  log(`😵 <b>KNOCKED OUT!</b> A monkey beat the monster. Humiliating.`, "bad");
+  $("wakeBtn").onclick = ()=>{
+    S.coins = Math.max(0, S.coins - lost);
+    S.playerHP = Math.floor(S.maxHP*0.5);
+    $("deathModal").classList.add("hidden");
+    save();
+    log(`🍌 You woke up at half health, minus ${fmt(lost)}🪙. The jungle laughs at you.`, "sys");
+    clearMonkey(); renderAll();
+    sfx.heal();
+  };
+}
+
+/* ---- first-person catch / struggle / knock-out ---- */
+let lastCatchAt = 0;
+function syncCaughtVisual(){
+  const held = !!(M && M.caught && !M.dead);
+  stageEl.classList.toggle("hands-caught", held);
+  monkeyWrap.classList.toggle("caught", held);
+}
+function instantCatch(){
+  if(!M || M.dead || M.caught) return false;
+  M.caught = true;
+  M.struggle = Math.max(M.struggle||0, 18);
+  lastCatchAt = Date.now();
+  stageEl.classList.add("hands-caught");
+  monkeyWrap.classList.add("caught");
+  sfx.pop(); sfx.scream();
+  say(pick((EXTRA_LINES.catch[M.personality]||EXTRA_LINES.catch.Coward)), "scream");
+  log(`✋ <b>GOT HIM!</b> Your claws wrap around ${M.name} — he can't fight back while held… but he's STRUGGLING!`, "sys");
+  renderMonkeyHud(); renderControls();
+  return true;
+}
+function releaseMonkey(){
+  if(M){ M.caught = false; M.struggle = 0; }
+  stageEl.classList.remove("hands-caught");
+  monkeyWrap.classList.remove("caught");
+  renderMonkeyHud();
+}
+async function postActionTurn(heavy){
+  if(!M || M.dead) return;
+  if(M.caught){
+    M.struggle = (M.struggle||0) + (M.struggleRate||24) + rand(0,12) + (heavy?18:0);
+    renderMonkeyHud();
+    if(M.struggle >= 100){
+      releaseMonkey();
+      say("LET GO!! LET GO!!", "angry");
+      sfx.scream();
+      log(`💢 ${M.name} <b>BROKE FREE</b> and comes back swinging!`, "bad");
+      await sleep(420);
+      await monkeyTurn(true);
+      return;
+    }
+    if(Math.random() < 0.55) say(pick(EXTRA_LINES.struggle), "scared");
+    log(`✋ He's caught and struggling (${Math.round(M.struggle)}%) — he can't hit back… yet!`, "sys");
+    await sleep(420);
+    return;
+  }
+  await monkeyTurn(heavy);
+}
+async function doCatch(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  if(!M.caught){
+    playerLunge(false);
+    await sleep(380);
+    instantCatch();
+    await sleep(420);
+  }else{
+    releaseMonkey();
+    say("Hah! FREE! …Ow. Don't grab me again!", "angry");
+    log(`✋ You let go of ${M.name}. He's free — and furious.`, "sys");
+    sfx.pop();
+    await sleep(350);
+  }
+  actionBusy = false; renderControls();
+}
+async function doKnockOut(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  const chance = koChance();
+  const loot = koPayout();
+  log(`💫 You wind up to <b>KNOCK OUT</b> ${M.name}… (${chance}% — he lives, you loot ~${fmt(loot)}🪙)`, "sys");
+  say(lineFor("beg"), "scared");
+  playerLunge(true);
+  await sleep(500);
+  slashFx("💫"); monkeyHitFx();
+  if(Math.random()*100 < chance){
+    M.ko = true; M.dead = true; S.spared++;
+    setExpression("dizzy");
+    monkeyWrap.classList.add("ko-body");
+    say(pick(EXTRA_LINES.koSuccess), "dizzy");
+    burstAt(centerOf(monkeyWrap).x, centerOf(monkeyWrap).y, ["💫","⭐","🪙"], 14);
+    floater(`💫 KO! +${fmt(loot)}🪙`, centerOf(monkeyWrap).x, centerOf(monkeyWrap).y-50, "#fcd34d");
+    sfx.bigHit(); sfx.coin();
+    S.coins += loot;
+    log(`💫 <b>KNOCKED OUT!</b> ${M.name} flops to the floor, out cold but breathing. You loot <b class="gold">${fmt(loot)}🪙</b> from his stash. He'll wake up with a headache and no arms sold separately.`, "gold");
+    rollMonkeyDrop(0.5);
+    save();
+    renderMonkeyHud(); renderControls();
+    await sleep(1800);
+    actionBusy = false;
+    clearMonkey(); renderAll();
+    return;
+  }
+  const dmg = rand(6,12);
+  applyDamageToMonkey(dmg);
+  sfx.hit();
+  const c = centerOf(monkeyWrap);
+  floater(`-${dmg}`, c.x, c.y-50, "#fff");
+  burstAt(c.x, c.y, ["💥","⭐"], 8);
+  if(M.hp <= 0){ releaseMonkey(); actionBusy = false; await killMonkey("slain"); renderControls(); return; }
+  if(M.caught) releaseMonkey();
+  say(pick(EXTRA_LINES.koFail), "angry");
+  log(`💫 SO CLOSE! (${chance}%) ${M.name} shook off the knockout punch${M.caught?" and wriggled free":""}!`, "bad");
+  await sleep(500);
+  await monkeyTurn(true);
+  actionBusy = false; renderControls();
+}
+
+/* ---- player actions ---- */
+async function doAttack(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  sfx.click();
+  const w = WEAPONS[S.equipped];
+  playerLunge(w.id==="chainsaw" || w.id==="cannon" || w.id==="doomhammer");
+  if(w.id==="chainsaw") sfx.chainsaw();
+  await sleep(420);
+  const r = weaponRange(S.equipped);
+  let dmg = rand(r[0], r[1]);
+  const crit = Math.random() < (w.crit||0.15);
+  if(crit) dmg = Math.round(dmg*1.8);
+  weaponSlashFx(S.equipped);
+  monkeyHitFx();
+  if(w.id==="chainsaw"){ sfx.chainsaw(); stageShake(); } else if(crit){ sfx.bigHit(); } else sfx.hit();
+  applyDamageToMonkey(dmg);
+  const c = centerOf(monkeyWrap);
+  floater(`${crit?"CRIT ":""}-${dmg}`, c.x+rand(-30,30), c.y-50, crit? "#fde047":"#fff");
+  burstAt(c.x, c.y, ["🩸","●","💥"], crit?14:8);
+  if(crit) spawnSplatters(4);
+  log(`You hit ${M.name} with your <b>${w.name}</b> for <b>${dmg}</b>${crit?" — CRITICAL!":""}`, "");
+  if(w.recoil && Math.random()<0.5){
+    const rec = rand(3,7); S.playerHP -= rec;
+    log(`💣 Cannon recoil bonks YOU for ${rec} HP. Worth it.`, "bad");
+    if(S.playerHP<=0){ S.playerHP=0; renderHUD(); actionBusy=false; playerDies(); return; }
+  }
+  if(M.hp <= 0){ actionBusy=false; await killMonkey("slain"); renderControls(); return; }
+  // stun?
+  if(w.stun && Math.random() < w.stun){
+    setExpression("dizzy");
+    say("*stars circling* …so… dizzy…", "dizzy");
+    log(`⭐ BONKED! ${M.name} is <b>STUNNED</b> and skips its attack!`, "good");
+    sfx.pop();
+    await sleep(700);
+    if(M && !M.dead) setExpression("scared");
+    actionBusy=false; renderControls(); return;
+  }
+  // surprise arm-rip proc on hit
+  const armsLeft = ["L","R"].filter(s=>M.arms[s]);
+  if(armsLeft.length && Math.random()*100 < w.rip/5){
+    log(`😱 Your ${w.name} tore an arm clean off mid-swing!!`, "bad");
+    const died = await ripArmSuccess(pick(armsLeft));
+    if(died || !M || M.dead){ actionBusy=false; renderControls(); return; }
+  }else{
+    hurtLine();
+  }
+  await postActionTurn(false);
+  actionBusy=false; renderControls();
+}
+async function doRipArm(side){
+  if(!M || M.dead || actionBusy || !M.arms[side]) return;
+  actionBusy = true; renderControls();
+  log(`🦾 You grab ${M.name}'s ${side==="L"?"LEFT":"RIGHT"} arm and PULL…`, "sys");
+  say(`Please don't!! NOT THE ${side==="L"?"LEFT":"RIGHT"} ARM!`, "scream");
+  playerLunge(true);
+  await sleep(650);
+  const chance = armChance();
+  if(Math.random()*100 < chance){
+    const died = await ripArmSuccess(side);
+    if(!died && M && !M.dead) await postActionTurn(false);
+  }else{
+    sfx.hit();
+    say(pick((LINES[M.personality]||LINES.Coward).attack), "angry");
+    log(`❌ The arm slipped out! ${M.name} is furious and fights back harder!`, "bad");
+    await postActionTurn(true);
+  }
+  actionBusy=false; renderControls();
+}
+async function doRipHead(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  log(`💀 You lunge for ${M.name}'s HEAD…`, "sys");
+  say(pick((LINES[M.personality]||LINES.Coward).preHead), "scream");
+  playerLunge(true);
+  await sleep(700);
+  const chance = headChance();
+  if(Math.random()*100 < chance){
+    sfx.headRip();
+    const died = await killMonkey("head");
+    actionBusy=false; renderControls(); return;
+  }else{
+    sfx.bigHit(); stageShake();
+    say("NO! NOT THE HEAD! …Did you just TRY to rip my head off?!", "angry");
+    log(`❌ HEAD-RIP FAILED (${chance}% chance)! ${M.name} dodges and retaliates with everything it has!`, "bad");
+    await postActionTurn(true);
+  }
+  actionBusy=false; renderControls();
+}
+async function doSpare(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  releaseMonkey();
+  const offer = spareOffer();
+  const oneArmed = !M.arms.L || !M.arms.R;
+  if(oneArmed && Math.random() < 0.75) say(pick(EXTRA_LINES.runOneArm), "scared");
+  else say(pick((LINES[M.personality]||LINES.Coward).spare), "scared");
+  const c = centerOf(monkeyWrap);
+  burstAt(c.x, c.y, ["🪙","💰","✨"], 16);
+  floater(`+${fmt(offer)}🪙`, c.x, c.y-50, "#fcd34d");
+  await sleep(900);
+  sfx.coin();
+  S.coins += offer; S.spared++; save();
+  log(`🏃 You let ${M.name} run away${oneArmed?" — one arm lighter, clutching the stub":""}. He paid you <b class="gold">${fmt(offer)}🪙</b> and hightailed it into the dark, proud to be alive.`, "gold");
+  monkeyWrap.classList.add("flee-away");
+  await sleep(850);
+  actionBusy=false;
+  clearMonkey(); renderAll();
+}
+async function doFlee(){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  const chance = 60 + ((!M.arms.L?1:0)+(!M.arms.R?1:0))*15;
+  if(Math.random()*100 < chance){
+    say("Yeah! RUN, monster! …I mean— bye! Bye!!", "angry");
+    log(`🏃 You fled! ${M.name} does a little victory dance. Humiliating, but alive.`, "sys");
+    monkeyWrap.classList.add("flee-away");
+    await sleep(800);
+    actionBusy=false; clearMonkey(); renderAll();
+  }else{
+    say("OH NO YOU DON'T! HA!", "angry");
+    log(`❌ ${M.name} is blocking the door!`, "bad");
+    releaseMonkey();
+    await monkeyTurn(true);
+    actionBusy=false; renderControls();
+  }
+}
+async function doHeal(){
+  if(actionBusy || searching || summonOpen) return;
+  if(S.playerHP >= S.maxHP){ log("🍌 You're already full. Save the banana. (You don't.)", "sys"); return; }
+  if(S.coins < 75){ log("🍌 Not enough coins for a banana. Monkeys respect the grind, though.", "bad"); sfx.hit(); return; }
+  actionBusy = true; renderControls();
+  S.coins -= 75;
+  const amt = Math.min(35, S.maxHP - S.playerHP);
+  S.playerHP += amt;
+  sfx.heal();
+  const pc = centerOf($("weaponBadge"));
+  floater(`+${amt} HP 🍌`, pc.x, pc.y-40, "#86efac");
+  burstAt(pc.x, pc.y, ["🍌","💚","✨"], 8);
+  log(`🍌 You ate a banana. <b class="good">+${amt} HP</b>. Tastes like victory and potassium.`, "good");
+  save(); renderHUD();
+  await sleep(500);
+  actionBusy = false;
+  if(M && !M.dead){
+    if(M.caught){ await postActionTurn(false); }
+    else { log(`👀 ${M.name} watches you snack… and strikes!`, "sys"); await monkeyTurn(false); }
+  }
+  renderControls();
+}
+
+/* ---------------- SEARCH ---------------- */
+async function doSearch(){
+  if(M || searching || actionBusy || summonOpen) return;
+  searching = true;
+  $("searchOverlay").classList.remove("hidden");
+  renderControls();
+  const t0 = performance.now(), dur = 3200;
+  let lastPhrase = -1, tickT = 0;
+  await new Promise(res=>{
+    (function frame(now){
+      const t = clamp((now-t0)/dur, 0, 1);
+      $("searchBarFill").style.width = (t*100)+"%";
+      let ph = SEARCH_PHRASES[0];
+      for(const p of SEARCH_PHRASES) if(t*100 >= p[0]) ph = p;
+      if(ph !== SEARCH_PHRASES[lastPhrase]){
+        lastPhrase = SEARCH_PHRASES.indexOf(ph);
+        $("searchStatus").textContent = ph[1];
+        $("searchSub").textContent = ph[2];
+      }
+      if(now - tickT > 380){ tickT = now; sfx.searchTick(); }
+      if(t < 1) requestAnimationFrame(frame); else res();
+    })(t0);
+  });
+  $("searchOverlay").classList.add("hidden");
+  searching = false;
+  const t = rollMonkeyTemplate();
+  if(!S.discovered.includes(t.id)){
+    S.discovered.push(t.id); save();
+    log(`📖 New MonkeyDex entry: <b>${t.name}</b> (${RARITY_LABEL[t.rarity]})!`, "sys");
+    renderMonkeyDex();
+  }
+  // portal burst fx
+  const c = {x: stageEl.offsetWidth*0.78, y: stageEl.offsetHeight*0.45};
+  burstAt(c.x, c.y, ["🌀","🍌","✨","🐒"], 18);
+  sfx.summon();
+  spawnMonkey(t);
+  renderControls();
+}
+
+/* ---------------- ALLIES AUTO-ATTACK ---------------- */
+setInterval(async ()=>{
+  if(!M || M.dead || actionBusy || searching || summonOpen || allyProcessing) return;
+  allyClock++;
+  if(allyClock % 4 !== 0) return;
+  const ids = Object.keys(S.allies).filter(id=>ALLIES[id]);
+  if(!ids.length) return;
+  allyProcessing = true;
+  for(const id of ids){
+    if(!M || M.dead || actionBusy || S.playerHP<=0) break;
+    const a = ALLIES[id];
+    const badge = document.querySelector(`.ally-badge[data-ally="${id}"]`);
+    if(badge){ badge.classList.remove("attack"); void badge.offsetWidth; badge.classList.add("attack"); }
+    await sleep(280);
+    if(!M || M.dead) break;
+    const r = allyRange(id);
+    const dmg = rand(r[0], r[1]);
+    applyDamageToMonkey(dmg);
+    monkeyHitFx();
+    slashFx(a.icon);
+    const c = centerOf(monkeyWrap);
+    floater(`${a.icon} -${dmg}`, c.x+rand(-40,40), c.y-40, "#e9d5ff");
+    burstAt(c.x, c.y, ["🩸","●"], 6);
+    sfx.hit();
+    log(`${a.icon} Your <b>${a.name}</b> (Lv${S.allies[id]}) strikes ${M.name} for <b>${dmg}</b>.`, "");
+    if(M.hp <= 0){ await killMonkey("ally"); break; }
+    if(Math.random()<0.4) hurtLine();
+    await sleep(220);
+  }
+  allyProcessing = false;
+  renderControls();
+}, 1000);
+
+/* ---------------- SUMMON SYSTEM ---------------- */
+function rollByRarity(){
+  const r = Math.random()*100;
+  if(r < 1) return "legendary";
+  if(r < 5) return "epic";
+  if(r < 17) return "rare";
+  if(r < 45) return "uncommon";
+  return "common";
+}
+function pickOfRarity(map, rarity){
+  const pool = Object.values(map).filter(x=>x.rarity===rarity);
+  return pick(pool.length? pool : Object.values(map)).id;
+}
+function pullWeapons(n){
+  const results = [];
+  const forceEpic = S.pityW >= 24;
+  for(let i=0;i<n;i++){
+    let rarity;
+    if(forceEpic && i===0) rarity = Math.random()<0.2 ? "legendary" : "epic";
+    else rarity = rollByRarity();
+    results.push(pickOfRarity(WEAPONS, rarity));
+  }
+  if(n>=10 && !results.some(id=>RARITY_ORDER[WEAPONS[id].rarity]>=2)){
+    const poolR = ["rare","rare","rare","epic","legendary"];
+    results[results.length-1] = pickOfRarity(WEAPONS, pick(poolR));
+  }
+  if(results.some(id=>RARITY_ORDER[WEAPONS[id].rarity]>=3)) S.pityW = 0; else S.pityW += n;
+  return results;
+}
+function pullMonsters(n){
+  const results = [];
+  const forceEpic = S.pityM >= 19;
+  for(let i=0;i<n;i++){
+    let rarity;
+    if(forceEpic && i===0) rarity = Math.random()<0.25 ? "legendary" : "epic";
+    else {
+      const r = Math.random()*100;
+      rarity = r<2 ? "legendary" : r<8 ? "epic" : r<22 ? "rare" : r<50 ? "uncommon" : "common";
+    }
+    results.push(pickOfRarity(ALLIES, rarity));
+  }
+  if(n>=10 && !results.some(id=>RARITY_ORDER[ALLIES[id].rarity]>=2)){
+    results[results.length-1] = pickOfRarity(ALLIES, pick(["rare","rare","epic"]));
+  }
+  if(results.some(id=>RARITY_ORDER[ALLIES[id].rarity]>=3)) S.pityM = 0; else S.pityM += n;
+  return results;
+}
+async function openSummonModal(kind, results, notes){
+  summonOpen = true; renderControls();
+  const modal = $("summonModal"), card = $("summonCard");
+  modal.classList.remove("hidden");
+  $("summonResults").classList.add("hidden");
+  $("summonClose").classList.add("hidden");
+  $("portalWrap").classList.remove("hidden");
+  $("portalIcon").textContent = kind==="weapon" ? "⚔️" : kind==="monster" ? "👹" : "🐒";
+  $("summonStatus").textContent = kind==="weapon" ? "SUMMONING WEAPON…" : "SUMMONING MONSTER…";
+  card.classList.remove("flashy");
+  sfx.summon();
+  const names = results.map(id=> kind==="weapon" ? `${WEAPONS[id].name}` : `${ALLIES[id].icon} ${ALLIES[id].name}`);
+  let ri = 0;
+  const rollTimer = setInterval(()=>{
+    $("summonNameRoll").textContent = pick(names.concat(["???","👀","🌀","🍌"]));
+    if(++ri % 4 === 0) sfx.searchTick();
+  }, 120);
+  await sleep(1750);
+  clearInterval(rollTimer);
+  const best = results.reduce((b,id)=>{ const r = kind==="weapon"?WEAPONS[id].rarity:ALLIES[id].rarity; return RARITY_ORDER[r]>RARITY_ORDER[b]?r:b; }, "common");
+  if(best==="epic" || best==="legendary"){ card.classList.add("flashy"); sfx.epic(); }
+  else sfx.coin();
+  $("portalWrap").classList.add("hidden");
+  $("summonStatus").textContent = best==="legendary" ? "🌟👑 LEGENDARY!!! 👑🌟" : best==="epic" ? "💜 EPIC!! 💜" : "SUMMONED!";
+  const box = $("summonResults"); box.innerHTML = "";
+  results.forEach((id,i)=>{
+    const def = kind==="weapon" ? WEAPONS[id] : ALLIES[id];
+    const d = document.createElement("div");
+    d.className = "card rarity-"+def.rarity;
+    d.style.animationDelay = (i*0.16)+"s";
+    d.style.setProperty("--r", `var(--r-${def.rarity})`);
+    let stats = "";
+    if(kind==="weapon"){ const r = [Math.round(def.dmg[0]*weaponMult(id)), Math.round(def.dmg[1]*weaponMult(id))]; stats = `${r[0]}–${r[1]} dmg · rip ${def.rip}%<br>${def.desc}`; }
+    else { const r = allyRange(id); stats = `${r[0]}–${r[1]} dmg / 4s<br>${def.desc}`; }
+    const headHtml = kind==="weapon"
+      ? `<span class="rarr">${RARITY_LABEL[def.rarity]}</span><div class="ic weapon-model">${weaponModelSVG(id)}</div><div class="nm">${def.name}</div>`
+      : rarityCardHTML(def.icon, def.name, def.rarity);
+    d.innerHTML = headHtml +
+      `<div class="stats">${stats}</div><span class="lvl-badge">${notes[i]||""}</span>`;
+    box.appendChild(d);
+  });
+  $("summonResults").classList.remove("hidden");
+  const closeBtn = $("summonClose");
+  closeBtn.textContent = kind==="weapon" ? "EQUIP 'EM & GO! ⚔️" : "THEY'RE ALIVE! 👹";
+  closeBtn.classList.remove("hidden");
+  closeBtn.focus();
+  await new Promise(res=>{
+    closeBtn.onclick = ()=>{ sfx.click(); modal.classList.add("hidden"); summonOpen=false; renderAll(); res(); };
+  });
+}
+async function doPull(kind, n){
+  if(summonOpen || searching) return;
+  const cost = kind==="weapon" ? (n>=10?2000:250) : (n>=10?3200:400);
+  if(S.coins < cost){ log(`🪙 Not enough coins! Need <b>${fmt(cost)}</b>. Go rip a monkey for cash, you broke monster.`, "bad"); sfx.hit(); return; }
+  ensureAudio();
+  S.coins -= cost;
+  let results, notes = [];
+  if(kind==="weapon"){
+    results = pullWeapons(n);
+    let bestNew = null;
+    results.forEach(id=>{
+      if(!S.weapons[id]){ S.weapons[id]=1; notes.push("NEW! ✨"); if(!bestNew || weaponScore(id)>weaponScore(bestNew)) bestNew=id; }
+      else { S.weapons[id]++; notes.push(`DUPLICATE → Lv${S.weapons[id]}! ⬆️`); }
+    });
+    if(bestNew && weaponScore(bestNew) > weaponScore(S.equipped)){
+      S.equipped = bestNew;
+      log(`⚔️ Auto-equipped your new <b>${WEAPONS[bestNew].name}</b> (stronger than before)!`, "good");
+    }
+    log(`🌀 Weapon portal spat out ${n} weapon${n>1?"s":""}! (${fmt(cost)}🪙 spent)`, "sys");
+  }else{
+    results = pullMonsters(n);
+    results.forEach(id=>{
+      if(!S.allies[id]){ S.allies[id]=1; notes.push("NEW MONSTER! 👹"); }
+      else { S.allies[id]++; notes.push(`DUPLICATE → Lv${S.allies[id]}! ⬆️`); }
+    });
+    log(`🌀 Monster portal spat out ${n} monster${n>1?"s":""}! (${fmt(cost)}🪙 spent)`, "sys");
+  }
+  save(); renderHUD();
+  await openSummonModal(kind, results, notes);
+  renderAll();
+}
+
+/* ---------------- EVENTS ---------------- */
+$("searchBtn").addEventListener("click", ()=>{ ensureAudio(); sfx.click(); doSearch(); });
+$("attackBtn").addEventListener("click", doAttack);
+$("ripLBtn").addEventListener("click", ()=>doRipArm("L"));
+$("ripRBtn").addEventListener("click", ()=>doRipArm("R"));
+$("ripHeadBtn").addEventListener("click", doRipHead);
+$("catchBtn").addEventListener("click", doCatch);
+$("koBtn").addEventListener("click", doKnockOut);
+$("spareBtn").addEventListener("click", doSpare);
+$("fleeBtn").addEventListener("click", doFlee);
+$("healBtn").addEventListener("click", doHeal);
+$("pullWeapon1").addEventListener("click", ()=>doPull("weapon",1));
+$("pullWeapon10").addEventListener("click", ()=>doPull("weapon",10));
+$("pullMonster1").addEventListener("click", ()=>doPull("monster",1));
+$("pullMonster10").addEventListener("click", ()=>doPull("monster",10));
+$("soundBtn").addEventListener("click", ()=>{ S.sound=!S.sound; save(); renderHUD(); if(S.sound) sfx.coin(); });
+$("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Reset EVERYTHING? Coins, weapons, monsters, rips… all gone. The monkeys win.")){
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    location.reload();
+  }
+});
+/* ---- first-person grab & drag-to-rip ---- */
+let dragState = null, suppressClick = false;
+monkeyWrap.addEventListener("pointerdown", e=>{
+  if(!M || M.dead || actionBusy || summonOpen) return;
+  ensureAudio();
+  const armEl = e.target.closest("[data-arm]");
+  const headEl = e.target.closest(".mhead");
+  const type = armEl ? "arm" : headEl ? "head" : "body";
+  const side = armEl ? armEl.dataset.arm : null;
+  instantCatch();
+  dragState = {x:e.clientX, y:e.clientY, dx:0, dy:0, type, side,
+    sx: phys?phys.x:0, sy: phys?phys.y:0, lx:e.clientX, ly:e.clientY, lt:performance.now(), vx:0, vy:0};
+  suppressClick = false;
+  $("tearMeter").classList.remove("hidden");
+  $("tearLabel").textContent = type==="arm" ? `DRAG HIS ${side==="L"?"LEFT":"RIGHT"} ARM OFF! 💥` : type==="head" ? "DRAG HIS HEAD OFF! 💥" : "YANK HIM! 💥";
+  $("tearFill").style.width = "0%";
+  stageEl.classList.add("dragging");
+  monkeyWrap.style.cursor = "grabbing";
+  e.preventDefault();
+});
+window.addEventListener("pointermove", e=>{
+  if(!dragState) return;
+  dragState.dx = e.clientX - dragState.x;
+  dragState.dy = e.clientY - dragState.y;
+  const now = performance.now(), dtms = Math.max(1, now - dragState.lt);
+  dragState.vx = clamp((e.clientX - dragState.lx)/dtms*16.7, -30, 30);
+  dragState.vy = clamp((e.clientY - dragState.ly)/dtms*16.7, -30, 30);
+  dragState.lx = e.clientX; dragState.ly = e.clientY; dragState.lt = now;
+  const dist = Math.hypot(dragState.dx, dragState.dy);
+  const threshold = Math.max(90, stageEl.offsetWidth*0.11);
+  $("tearFill").style.width = clamp(dist/threshold*100, 0, 100) + "%";
+  if(dist > 14) suppressClick = true;
+});
+function endDrag(doAction){
+  if(!dragState) return;
+  const d = dragState; dragState = null;
+  stageEl.classList.remove("dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.style.cursor = "";
+  if(!doAction) return;
+  const dist = Math.hypot(d.dx, d.dy);
+  const threshold = Math.max(90, stageEl.offsetWidth*0.11);
+  if(dist < threshold*0.65){
+    if(d.type === "body") releaseMonkey(); // just dropped him — gravity takes over
+    return;
+  }
+  if(d.type === "arm") doRipArm(d.side);
+  else if(d.type === "head") doRipHead();
+  else{
+    // THROW HIM! full ragdoll fling
+    releaseMonkey();
+    if(phys){ phys.vx = clamp(d.vx*0.85, -24, 24); phys.vy = clamp(d.vy*0.85, -26, 12); }
+    limbFlail(15);
+    sfx.pop();
+    log(`🌀 You <b>FLING</b> ${M.name} across the room! Ragdoll go brrr.`, "sys");
+    say("WAAAAAH—!!", "scream");
+  }
+}
+window.addEventListener("pointerup", ()=>endDrag(true));
+window.addEventListener("pointercancel", ()=>endDrag(false));
+monkeyWrap.addEventListener("click", e=>{
+  if(suppressClick){ suppressClick = false; return; }
+  if(!M || M.dead || actionBusy) return;
+  if(Date.now() - lastCatchAt < 450) return; // the grab just happened; let his scream stand
+  const armEl = e.target.closest("[data-arm]");
+  const headEl = e.target.closest(".mhead");
+  if(armEl) say(`Don't touch the ${armEl.dataset.arm==="L"?"LEFT":"RIGHT"} arm!! Drag it off and I'll— I'll—!!`, "scared");
+  else if(headEl) say(pick((LINES[M.personality]||LINES.Coward).preHead), "scream");
+  else if(Math.random() < 0.5) say(pick(EXTRA_LINES.struggle), "scared");
+});
+document.addEventListener("keydown", e=>{
+  if(e.code==="Space"){
+    e.preventDefault();
+    if(summonOpen || searching) return;
+    if(M && !M.dead) doAttack();
+    else if(!M) doSearch();
+  }
+});
+
+/* ---------------- INIT ---------------- */
+renderAll();
+const returning = S.kills>0 || S.rips>0 || Object.keys(S.weapons).length>1 || S.coins!==350;
+log(returning
+  ? `👹 Welcome back, monster. Your jungle remembers you. <b>SEARCH</b> for more monkeys!`
+  : `👹 Welcome to the jungle, monster! Your claws are ready. Hit the big green <b>SEARCH FOR MONKEYS</b> button!`, "sys");
+if(returning) log(`📊 Record so far: ${S.kills} ripped apart · ${S.rips} limbs/head rips · ${S.spared} spared · Lv ${S.level}`, "sys");
+log(`💡 Tip: <b>CATCH</b> him first (he can't counterattack while held), then <b>drag</b> his arm or head to rip — caught rips hit way harder. Or soften him up, <b>KNOCK OUT</b> gives loot and he lives!`, "sys");
+</script>
+</body>
+</html>
