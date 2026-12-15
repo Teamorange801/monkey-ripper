@@ -89,7 +89,8 @@
   /* (giant hands removed — you grab him with the cursor/finger) */
   #monkeyPhysics{will-change:transform;width:100%}
   #weaponBadge{position:absolute;right:4%;bottom:3%;width:150px;height:150px;display:grid;place-items:center;
-    filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));pointer-events:none;z-index:9}
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));pointer-events:auto;cursor:grab;z-index:9}
+  #weaponBadge:active{cursor:grabbing}
   #weaponBadge svg{width:100%;height:100%}
   .weapon-model svg{width:96px;height:96px}
   .slashfx.model{width:125px;height:125px}
@@ -149,6 +150,16 @@
   #tearLabel{font-size:14px;font-weight:900;letter-spacing:1px;color:#fecaca;text-shadow:0 2px 6px #000;margin-bottom:5px}
   .tear-outer{height:15px;border-radius:999px;background:#1a0608;border:2px solid #7f1d1d;overflow:hidden;box-shadow:0 4px 14px #000c}
   #tearFill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444,#991b1b);transition:width .06s linear}
+  #stabWeapon{position:absolute;width:132px;height:132px;z-index:19;pointer-events:none;
+    transform:translate(-50%,-35%) rotate(-32deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.65))}
+  #stabWeapon svg{width:100%;height:100%}
+  .weapon-pickup{position:absolute;width:118px;height:118px;z-index:16;cursor:pointer;background:none;border:none;padding:0;
+    animation:pickBob 1.6s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(251,191,36,.55))}
+  .weapon-pickup svg{width:100%;height:100%}
+  .weapon-pickup .pick-label{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);background:#000a;color:#ffd76a;
+    font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .weapon-pickup.pickup-fly{transition:transform .55s cubic-bezier(.4,1.4,.4,1),opacity .55s}
+  @keyframes pickBob{50%{transform:translateX(-50%) translateY(-8px) rotate(-4deg)}}
   #bloodPool .pool{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 40%, #e11d2e, #9f0714 55%, #67040d 90%);
     border-radius:48% 52% 58% 42%/62% 58% 42% 38%;box-shadow:inset 0 3px 8px #ff6b6b66, 0 2px 6px #00000066}
   #bloodPool .pool::before{content:"";position:absolute;left:12%;top:-8px;width:26px;height:14px;background:#b90d1d;border-radius:50%}
@@ -376,6 +387,7 @@
       </div>
 
       <div id="tearMeter" class="hidden"><div id="tearLabel">DRAG TO RIP!</div><div class="tear-outer"><div id="tearFill"></div></div></div>
+      <div id="stabWeapon" class="hidden"></div>
 
       <div id="banner"><div class="big" id="bannerBig"></div><div class="small" id="bannerSmall"></div></div>
 
@@ -394,7 +406,7 @@
   <div class="controls-card">
     <div class="search-row">
       <button id="searchBtn">🔍 SEARCH FOR MONKEYS!<small>FREE · TAKES ~3 SECONDS · ROLL A RANDOM MONKEY</small></button>
-      <div class="tip-box" id="tipBox">🖤 <b>First person. Black room. One monkey.</b> Hit SEARCH — he'll be dragged in under the bulb. <b>Grab him</b> (button or click him), then <b>drag his arm/head</b> with your mouse/finger to rip it off… or <b>knock him out</b>, or rip an arm and <b>let him run away</b>. Drag his body to fling the little ragdoll around the room.</div>
+      <div class="tip-box" id="tipBox">🖤 <b>First person. Black room. One monkey.</b> Hit SEARCH — he'll be dragged in under the bulb. <b>Grab him</b> (button or click him), then <b>drag his arm/head</b> with your mouse/finger to rip it off… or <b>knock him out</b>, or rip an arm and <b>let him run away</b>. Grab his arm and wave him around by it — pull and it stretches like cheese before snapping off. Tap him to stab, drag your weapon onto him, and tap dropped weapons to pick them up.</div>
     </div>
     <div class="fight-controls hidden" id="fightControls">
       <button class="fbtn catch" id="catchBtn">✋ CATCH HIM!<small>grab him so he can't fight back</small></button>
@@ -452,7 +464,7 @@
     <summary>❓ How to play (read me, monster)</summary>
     <p><b>1. SEARCH</b> — You're in a pitch-black room, staring at the monkey face-to-face (you grab, drag and throw him with your cursor — he's a floppy ragdoll). Press SEARCH: after ~3 seconds a random monkey gets dragged in under the hanging bulb: <b>Common</b> green gremlins, sunglasses <b>Bruh Monkeys</b>, <b>Knife Kevin</b>, a <b>Golden Monkey</b> stuffed with coins, <b>Chainsaw Chowy</b>, the <b>Shadow Ripmonkey</b>, and <b>KING BANANAS</b>.</p>
     <p><b>2. TALK</b> — Monkeys have personalities and they talk! Cowards beg (“Please let me live!”), greedy ones offer money (“Do you want money?”), tough ones brag — until you start ripping. Listen to what they say as they get hurt.</p>
-    <p><b>3. CATCH, RIP, KNOCK OUT…</b> — Press <b>✋ CATCH HIM</b> (or click him) to grab him with your fingers: while held he can't fight back, but he struggles more with every move until he breaks free. While holding him, <b>DRAG</b> his arm or head away with your mouse/finger to tear it off — or use the buttons to <b>RIP</b> arms (trophy coins + cripples him) or try the brutal <b>HEAD RIP</b> (failed attempts get you thumped). Prefer mercy? <b>💫 KNOCK OUT</b> loots his stash while he lives, and after ripping an arm off you can <b>🏃 let him run away</b> one-armed. Drag his body to <b>THROW him</b> around the room — he's a ragdoll with bendy jointed arms, and hard landings bounce and damage him. Every hit grows the <b>cranberry juice pool</b>. 🩸</p>
+    <p><b>3. CATCH, RIP, KNOCK OUT…</b> — Press <b>✋ CATCH HIM</b> (or click him) to grab him with your fingers: while held he can't fight back, but he struggles more with every move until he breaks free. While holding him, <b>DRAG</b> his arm or head away with your mouse/finger to tear it off — or use the buttons to <b>RIP</b> arms (trophy coins + cripples him) or try the brutal <b>HEAD RIP</b> (failed attempts get you thumped). Prefer mercy? <b>💫 KNOCK OUT</b> loots his stash while he lives, and after ripping an arm off you can <b>🏃 let him run away</b> one-armed. Drag his body to <b>THROW him</b> around the room — he's a ragdoll with bendy jointed arms, and hard landings bounce and damage him. Grab an <b>arm</b> and wave him around by it — pull hard and the arm stretches like cheese before it SNAPS off. <b>Tap him</b> to stab that exact spot with your weapon (a wound mark stays!), or <b>drag your weapon</b> (bottom-right) onto him to stab at speed. Ripped-off arms drop their <b>weapons on the floor — tap them to pick them up</b>. Every hit grows the <b>cranberry juice pool</b>. 🩸</p>
     <p><b>4. SPARE?</b> — You can <b>spare</b> any monkey to take his money and let him hop away. Hurting him first makes him pay MORE. Or kill him for the full payout + his weapon drop.</p>
     <p><b>5. SUMMON</b> — Spend coins in the <b>Weapon Portal</b> and <b>Monster Portal</b> to roll for gear: sickles, katanas, chainsaws, the legendary <b>Cranberry Cannon</b>, plus your own army of mini-monsters.</p>
     <p><b>6. DON'T DIE</b> — Monkeys fight back with their own weapons (yes, some have chainsaws). Eat bananas to heal. If you get knocked out, you wake up poorer. <b>Tip:</b> press <b>SPACE</b> to attack / search.</p>
@@ -989,8 +1001,10 @@ function buildMonkeySVG(m){
     <title>Grab and drag his arms or head!</title>
     ${cape}
     <!-- torso (no legs, like the reference) -->
-    <ellipse cx="210" cy="318" rx="80" ry="95" fill="${c.body}" stroke="${c.dark}" stroke-width="5"/>
-    <ellipse cx="210" cy="332" rx="47" ry="66" fill="${bellyFill}"/>
+    <g id="torsoG">
+      <ellipse cx="210" cy="318" rx="80" ry="95" fill="${c.body}" stroke="${c.dark}" stroke-width="5"/>
+      <ellipse cx="210" cy="332" rx="47" ry="66" fill="${bellyFill}"/>
+    </g>
     <circle id="stumpL" cx="142" cy="278" r="18" fill="#b91c1c" opacity="0"/>
     <circle id="stumpL2" cx="142" cy="278" r="10" fill="#7f1d1d" opacity="0"/>
     <circle id="stumpR" cx="278" cy="278" r="18" fill="#b91c1c" opacity="0"/>
@@ -1047,11 +1061,13 @@ function buildMonkeySVG(m){
       </g>
       ${headAccessorySVG(m)}
     </g>
+    <g id="cheeseLayer" pointer-events="none"></g>
   </svg>`;
 }
 
 /* ---------------- RAGDOLL PHYSICS (sandbox body) ---------------- */
 let phys = null, physEl = null, rafId = null, lastFrame = 0, lastThud = 0, badgeShown = null;
+let holdArm = null; // set while you're dangling him by one arm
 function initPhysics(){
   phys = {x:0, y:-230, vx:0, vy:3, rot:-7, vr:0, noFallUntil: performance.now()+2800};
   M.limbs = {aL:-8,vL:0,aLL:14,vLL:0,aR:10,vR:0,aRL:-16,vRL:0,aH:-4,vH:0,
@@ -1093,19 +1109,125 @@ function updateLimbs(now, dt){
   const struggle = (M.caught && !M.dead) ? Math.sin(now*0.021)*13 : 0;
   const struggle2 = (M.caught && !M.dead) ? Math.cos(now*0.027)*16 : 0;
   const deadBend = M.dead ? 55 : 0;
-  springLimb("aL","vL",  -5 + Math.sin(t*1.7+L.p1)*3 + trail + struggle, dt, 0.05, 0.88);
-  springLimb("aLL","vLL", 10 + Math.sin(t*2.1+L.p2)*4 + trail*1.4 + struggle2 + deadBend, dt, 0.055, 0.86);
-  springLimb("aR","vR",   6 + Math.cos(t*1.5+L.p2)*3 + trail - struggle, dt, 0.05, 0.88);
-  springLimb("aRL","vRL", -12 + Math.cos(t*2.3+L.p1)*4 - trail*1.4 - struggle2 - deadBend, dt, 0.055, 0.86);
-  const headRest = clamp(phys ? -phys.vx*0.5 : 0, -22, 22) + Math.sin(t*1.3)*2 + (M.dead?30: M.ko?16:0);
-  springLimb("aH","vH", headRest, dt, 0.06, 0.85);
+  const holdSide = holdArm ? holdArm.side : null; // IK owns the grabbed arm
+  if(holdSide!=="L") springLimb("aL","vL",  -5 + Math.sin(t*1.7+L.p1)*1.6 + trail + struggle, dt, 0.045, 0.90);
+  if(holdSide!=="L") springLimb("aLL","vLL", 10 + Math.sin(t*2.1+L.p2)*2 + trail*1.4 + struggle2 + deadBend, dt, 0.05, 0.88);
+  if(holdSide!=="R") springLimb("aR","vR",   6 + Math.cos(t*1.5+L.p2)*1.6 + trail - struggle, dt, 0.045, 0.90);
+  if(holdSide!=="R") springLimb("aRL","vRL", -12 + Math.cos(t*2.3+L.p1)*2 - trail*1.4 - struggle2 - deadBend, dt, 0.05, 0.88);
+  const headRest = clamp(phys ? -phys.vx*0.5 : 0, -22, 22) + Math.sin(t*1.3)*1.2 + (M.dead?30: M.ko?16:0);
+  springLimb("aH","vH", headRest, dt, 0.055, 0.87);
+  // joint limits — elbows only bend one way, nothing spins like a helicopter
+  if(holdSide!=="L"){ L.aL = clamp(L.aL,-55,55); L.aLL = clamp(L.aLL,-15,125); }
+  if(holdSide!=="R"){ L.aR = clamp(L.aR,-55,55); L.aRL = clamp(L.aRL,-125,15); }
+  L.aH = clamp(L.aH,-26,26);
+  for(const k of ["vL","vLL","vR","vRL","vH"]) L[k] = clamp(L[k],-14,14);
   const q = id => document.getElementById(id);
   const armL=q("armL"), foreL=q("foreL"), armR=q("armR"), foreR=q("foreR"), head=q("mHead");
   if(armL) armL.setAttribute("transform", `rotate(${L.aL.toFixed(2)} 142 278)`);
   if(foreL) foreL.setAttribute("transform", `rotate(${L.aLL.toFixed(2)} 98 352)`);
   if(armR) armR.setAttribute("transform", `rotate(${L.aR.toFixed(2)} 278 278)`);
   if(foreR) foreR.setAttribute("transform", `rotate(${L.aRL.toFixed(2)} 330 340)`);
-  if(head && !M.headRipped) head.setAttribute("transform", `rotate(${L.aH.toFixed(2)} 210 226)`);
+  if(head && !M.headRipped){
+    let ht = `rotate(${L.aH.toFixed(2)} 210 226)`;
+    if(dragState && dragState.type==="head"){
+      const hx = clamp(dragState.dx*0.10,-24,24), hy = clamp(dragState.dy*0.10,-24,24);
+      ht = `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) ` + ht;
+    }
+    head.setAttribute("transform", ht);
+  }
+}
+/* ---- dangling him by one arm: pendulum body + 2-bone IK + cheese stretch ---- */
+function drawCheese(wrist, elbow, cheese){
+  const layer = document.getElementById("cheeseLayer");
+  if(!layer || !M) return;
+  if(cheese < 0.84){ layer.innerHTML = ""; return; }
+  const body = M.colors.body;
+  const dx = wrist.x-elbow.x, dy = wrist.y-elbow.y, len = Math.hypot(dx,dy)||1;
+  const px = -dy/len, py = dx/len;
+  const bulge = (cheese-0.84)*52;
+  const wdt = Math.max(2.5, 13*(1.5-cheese));
+  let s = "";
+  [-1,0,1].forEach((k,i)=>{
+    const off = k*bulge*0.55;
+    const mx = (elbow.x+wrist.x)/2 + px*off, my = (elbow.y+wrist.y)/2 + py*off;
+    s += `<path d="M${elbow.x.toFixed(1)} ${elbow.y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${wrist.x.toFixed(1)} ${wrist.y.toFixed(1)}" fill="none" stroke="${body}" stroke-width="${(wdt*(1-i*0.3)).toFixed(1)}" stroke-linecap="round" opacity="${(0.95-i*0.18).toFixed(2)}"/>`;
+  });
+  if(cheese > 1.18){
+    s += `<circle cx="${wrist.x.toFixed(1)}" cy="${wrist.y.toFixed(1)}" r="5" fill="#b91c1c"/>`;
+    s += `<circle cx="${(elbow.x+dx*0.62).toFixed(1)}" cy="${(elbow.y+dy*0.62+9).toFixed(1)}" r="3.5" fill="#b91c1c" opacity=".8"/>`;
+  }
+  layer.innerHTML = s;
+}
+function clearCheese(){
+  const l = document.getElementById("cheeseLayer");
+  if(l) l.innerHTML = "";
+}
+function armHoldPhysics(now, dt){
+  const P = phys, L = M.limbs;
+  const side = holdArm.side;
+  const S = side==="L" ? {x:142,y:278} : {x:278,y:278};
+  const L1 = side==="L" ? 86.3 : 80.9;
+  const L2 = side==="L" ? 101.3 : 106.9;
+  const stageW = stageEl.offsetWidth, stageH = stageEl.offsetHeight;
+  const wrapW = monkeyWrap.offsetWidth || 340, wrapH = monkeyWrap.offsetHeight || 410;
+  const scale = wrapW/420;
+  // body pendulum: rotation chases cursor velocity, settles when still
+  const rotTarget = clamp(holdArm.vx*0.55, -30, 30);
+  P.vr = (P.vr + (rotTarget-P.rot)*0.025*dt) * Math.pow(0.94, dt);
+  P.rot += P.vr*dt;
+  // body follows the cursor's displacement from the grab point, with laggy swing.
+  // Fast flicks outrun the body -> the arm stretches (cheese) -> SNAP.
+  const liftX = holdArm.cx - holdArm.homeWrist.x;
+  const liftY = holdArm.cy - holdArm.homeWrist.y;
+  const maxX = Math.max(40, (stageW-wrapW)/2 - 6);
+  const desX = clamp(holdArm.startPhys.x + liftX*0.85, -maxX, maxX);
+  const desY = Math.min(30, holdArm.startPhys.y + liftY*0.85);
+  const ox = P.x, oy = P.y;
+  const kk = Math.min(1, 0.35*dt); // tight follow: gentle moves barely stretch, flicks spike it
+  P.x += (desX-P.x)*kk; P.y += (desY-P.y)*kk;
+  P.vx = (P.x-ox)/dt; P.vy = (P.y-oy)/dt;
+  // 2-bone IK: put the wrist exactly on the cursor (arm stretches past its length = cheese)
+  const svg = physEl ? physEl.querySelector("svg") : null;
+  if(!svg || !L) return;
+  let T = {x:S.x, y:S.y+150};
+  try{
+    const pt = svg.createSVGPoint();
+    pt.x = holdArm.clientX; pt.y = holdArm.clientY;
+    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    T = {x:loc.x, y:loc.y};
+  }catch(e){}
+  let dx = T.x-S.x, dy = T.y-S.y;
+  let d = Math.hypot(dx,dy) || 0.001;
+  const cheese = d/(L1+L2); // RAW stretch before clamping the hand — drives meter + snap
+  const maxD = (L1+L2)*1.45;
+  if(d > maxD){ T = {x:S.x+dx/d*maxD, y:S.y+dy/d*maxD}; dx = T.x-S.x; dy = T.y-S.y; d = maxD; }
+  holdArm.cheese = cheese;
+  const base = Math.atan2(dy,dx);
+  const a = Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d), -1, 1));
+  let elbow = null;
+  for(const sgn of [1,-1]){
+    const ang = base + sgn*a;
+    const ex = S.x + Math.cos(ang)*L1, ey = S.y + Math.sin(ang)*L1;
+    if(!elbow || (side==="L" ? ex < elbow.x : ex > elbow.x)) elbow = {x:ex, y:ey, ang};
+  }
+  const foreAng = Math.atan2(T.y-elbow.y, T.x-elbow.x);
+  const restUpper = side==="L" ? Math.atan2(74,-44) : Math.atan2(62,52);
+  const restForeAbs = side==="L" ? Math.atan2(100,-16) : Math.atan2(106,-14);
+  const th1 = (elbow.ang-restUpper)*180/Math.PI;
+  const th2 = (foreAng-restForeAbs)*180/Math.PI - th1;
+  if(side==="L"){ L.aL=th1; L.aLL=th2; L.vL=0; L.vLL=0; }
+  else{ L.aR=th1; L.aRL=th2; L.vR=0; L.vRL=0; }
+  holdArm.elbow = elbow; holdArm.wrist = T;
+  drawCheese(T, elbow, Math.min(cheese, 1.5));
+  $("tearFill").style.width = clamp((cheese-0.7)/0.6*100, 0, 100) + "%";
+  if(cheese > 1.30 && !holdArm.said2){ holdArm.said2 = true; say("STOP PULLING!! IT'S GONNA—!!", "scream"); sfx.scream(); }
+  else if(cheese > 1.14 && !holdArm.said1){ holdArm.said1 = true; say("MY ARM— IT'S STRETCHING LIKE CHEESE!!", "scared"); }
+  if(cheese >= 1.44 && !holdArm.snapping){
+    if(!holdArm.highSince) holdArm.highSince = now;
+    if(cheese >= 1.62 || now - holdArm.highSince > 130){ holdArm.snapping = true; setTimeout(()=>{ if(holdArm) endArmHold(); }, 50); }
+  }else if(cheese < 1.30){
+    holdArm.highSince = 0;
+  }
 }
 function stepPhysics(now){
   rafId = requestAnimationFrame(stepPhysics);
@@ -1115,21 +1237,23 @@ function stepPhysics(now){
   const P = phys;
   const stageW = stageEl.offsetWidth, stageH = stageEl.offsetHeight;
   const monW = monkeyWrap.offsetWidth || 340;
-  if(dragState){
+  if(holdArm){
+    armHoldPhysics(now, dt);
+  }else if(dragState){
     const tx = (dragState.sx||0) + dragState.dx*0.55;
     const ty = (dragState.sy||0) + dragState.dy*0.55;
     const ox = P.x, oy = P.y;
-    const k = Math.min(1, 0.35*dt);
+    const k = Math.min(1, 0.5*dt);
     P.x += (tx-P.x)*k; P.y += (ty-P.y)*k;
     P.vx = (P.x-ox)/dt; P.vy = (P.y-oy)/dt;
     P.rot = clamp(P.vx*0.22, -16, 16);
   }else if(M.caught && !M.dead){
     P.vy = 0;
-    P.x += (0-P.x)*0.08*dt; P.y += (0-P.y)*0.08*dt;
+    P.x += (0-P.x)*0.15*dt; P.y += (0-P.y)*0.15*dt;
     P.vx *= Math.pow(0.8, dt);
     P.rot += (0-P.rot)*0.1*dt;
   }else{
-    P.vy += 0.45*dt;
+    P.vy += 0.5*dt;
     P.x += P.vx*dt; P.y += P.vy*dt;
     P.vx *= Math.pow(0.995, dt);
     const floorY = 30;
@@ -1137,18 +1261,18 @@ function stepPhysics(now){
     if(P.y > floorY){
       const impact = P.vy;
       P.y = floorY;
-      if(impact > 9){ limbFlail(Math.min(16, impact*0.7)); headImpulse(impact); if(impact > 11 && now-lastThud > 240){ lastThud = now; sfx.hit(); } }
-      P.vy = impact > 4 ? -impact*0.42 : 0;
+      if(impact > 9){ limbFlail(Math.min(12, impact*0.5)); headImpulse(impact); if(impact > 11 && now-lastThud > 240){ lastThud = now; sfx.hit(); } }
+      P.vy = impact > 4 ? -impact*0.34 : 0;
       P.vx *= 0.68;
       if(impact > 16.5 && !M.dead && !M.caught && now > (P.noFallUntil||0)) fallDamage(impact);
     }
     if(P.x > maxX){ P.x = maxX; if(Math.abs(P.vx) > 7){ limbFlail(8); sfx.hit(); } P.vx *= -0.52; }
     if(P.x < -maxX){ P.x = -maxX; if(Math.abs(P.vx) > 7){ limbFlail(8); sfx.hit(); } P.vx *= -0.52; }
     if(P.y < -(stageH*0.6)){ P.y = -(stageH*0.6); P.vy *= -0.4; }
-    const rotRest = M.dead ? 18 : M.ko ? -10 : clamp(P.vx*0.3, -14, 14);
+    const rotRest = M.dead ? 18 : M.ko ? -10 : clamp(P.vx*0.3, -10, 10);
     P.vr = (P.vr + (rotRest-P.rot)*0.03*dt) * Math.pow(0.92, dt);
     P.rot += P.vr*dt;
-    if(P.y >= floorY-0.01 && P.vy === 0) P.rot += (0-P.rot)*0.06*dt;
+    if(P.y >= floorY-0.01 && P.vy === 0){ P.vx *= Math.pow(0.86, dt); P.rot += (0-P.rot)*0.06*dt; }
   }
   physEl.style.transform = `translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px) rotate(${P.rot.toFixed(2)}deg)`;
   const bp = $("bloodPool");
@@ -1401,7 +1525,7 @@ function spawnMonkey(t){
   monkeyWrap.style.width = t.size+"px";
   monkeyWrap.classList.remove("hidden","dead-body","flee-away");
   monkeyWrap.classList.remove("caught","ko-body");
-  monkeyWrap.classList.add("idle");
+  monkeyWrap.classList.remove("idle"); // physics owns the movement now (no floaty bobbing)
   stageEl.classList.remove("hands-caught","hands-reach","dragging");
   monkeyWrap.style.translate = "";
   $("fallenLimbs").innerHTML = "";
@@ -1442,21 +1566,57 @@ function checkLevelUp(){
     log(`⭐ <b>LEVEL UP!</b> You are now Lv ${S.level}! Max HP +15, healed 50.`, "good");
   }
 }
-function rollMonkeyDrop(chanceMult){
-  if(!M || !M.dropWeapon) return;
-  if(Math.random() >= M.dropChance*(chanceMult||1)) return;
-  const wid = M.dropWeapon, w = WEAPONS[wid];
+function spawnPickup(weaponId){
+  const w = WEAPONS[weaponId]; if(!w) return;
+  document.querySelectorAll(`.weapon-pickup[data-wid="${weaponId}"]`).forEach(el=>el.remove());
+  const all = document.querySelectorAll(".weapon-pickup");
+  if(all.length >= 4) all[0].remove();
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "weapon-pickup"; b.dataset.wid = weaponId;
+  b.innerHTML = weaponModelSVG(weaponId) + `<span class="pick-label">${w.name} — tap to pick up!</span>`;
+  const sr = stageEl.getBoundingClientRect();
+  const x = clamp((phys?phys.x:0) + rand(-70,70), -sr.width/2+90, sr.width/2-90);
+  b.style.left = `calc(50% + ${x.toFixed(0)}px)`;
+  b.style.bottom = rand(56,84)+"px";
+  b.style.transform = `translateX(-50%) rotate(${rand(-24,24)}deg)`;
+  b.addEventListener("click", ()=>pickupWeapon(weaponId, b));
+  stageEl.appendChild(b);
+  floater(`${w.name} dropped! Tap it to pick up!`, sr.width/2+x, sr.height-150, "#ffd76a");
+  log(`🎁 A <b>${w.name}</b> clattered to the floor! <b>Tap the weapon</b> to pick it up.`,"good");
+}
+function applyWeaponGain(wid){
+  const w = WEAPONS[wid];
   const c = centerOf(monkeyWrap);
   if(!S.weapons[wid]){
     S.weapons[wid] = 1;
-    log(`🎁 ${M.name} dropped its <b>${w.name}</b>! Looted straight into your claws!`, "good");
-    floater(`LOOTED: ${w.name}!`, c.x, c.y-90, "#86efac");
+    log(`🎁 Picked up the <b>${w.name}</b>!`,"good");
+    floater(`Picked up: ${w.name}!`, c.x, c.y-90, "#86efac");
     if(weaponScore(wid) > weaponScore(S.equipped)){ S.equipped = wid; log(`Auto-equipped the <b>${w.name}</b> (stronger!).`,"sys"); }
   }else{
     S.weapons[wid]++; S.coins += 120;
-    log(`🎁 Duplicate <b>${w.name}</b> drop! Upgraded to Lv${S.weapons[wid]} +120🪙 salvage.`, "good");
+    log(`🎁 Picked up the <b>${w.name}</b> — duplicate upgraded it to Lv${S.weapons[wid]} (+120🪙 salvage).`,"good");
   }
   save();
+}
+function pickupWeapon(wid, el){
+  if(!el || el.dataset.busy) return;
+  el.dataset.busy = "1";
+  sfx.pop(); sfx.coin();
+  applyWeaponGain(wid);
+  el.style.animation = "none";
+  const br = $("weaponBadge").getBoundingClientRect(), r = el.getBoundingClientRect();
+  const dx = (br.left+br.width/2) - (r.left+r.width/2);
+  const dy = (br.top+br.height/2) - (r.top+r.height/2);
+  el.classList.add("pickup-fly");
+  el.style.transform = `translate(calc(-50% + ${dx.toFixed(0)}px), ${dy.toFixed(0)}px) rotate(280deg) scale(.35)`;
+  el.style.opacity = "0.25";
+  setTimeout(()=>{ el.remove(); renderAll(); }, 580);
+}
+function rollMonkeyDrop(chanceMult){
+  if(!M || !M.dropWeapon) return;
+  if(Math.random() >= M.dropChance*(chanceMult||1)) return;
+  spawnPickup(M.dropWeapon); // physical pickup — tap it on the floor to grab it
 }
 function awardKillPayout(cause){
   let pay = M.payout;
@@ -1550,6 +1710,7 @@ async function ripArmSuccess(side){
   if(armEl) armEl.style.display = "none";
   if(stump) stump.setAttribute("opacity","1"); if(stump2) stump2.setAttribute("opacity","1");
   if(side==="R"){ const wEl = $("monkeyWeapon"); if(wEl) wEl.style.display = "none"; }
+  if(side==="R" && M.dropWeapon && Math.random() < 0.75) spawnPickup(M.dropWeapon); // his weapon clatters to the floor
   const crack = $("shadesCrack"); if(crack) crack.setAttribute("opacity","1");
   spawnFallenLimb(side);
   sfx.rip(); sfx.scream(); stageShake();
@@ -1734,6 +1895,96 @@ async function doKnockOut(){
 }
 
 /* ---- player actions ---- */
+function partFromPoint(cx, cy){
+  const el = document.elementFromPoint(cx, cy);
+  if(el && el.closest){
+    const arm = el.closest("[data-arm]");
+    if(arm) return {kind:"arm", side:arm.dataset.arm};
+    if(el.closest(".mhead")) return {kind:"head"};
+  }
+  return {kind:"body"};
+}
+function addWoundAt(clientX, clientY, part){
+  if(!physEl) return;
+  const svg = physEl.querySelector("svg"); if(!svg) return;
+  let loc;
+  try{
+    const pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
+    const m = svg.getScreenCTM(); if(!m) return;
+    loc = pt.matrixTransform(m.inverse());
+  }catch(e){ return; }
+  const parent = part.kind==="head" ? $("mHead") : part.kind==="arm" ? $(part.side==="L"?"foreL":"foreR") : $("torsoG");
+  if(!parent) return;
+  const r1 = rand(4,7);
+  const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+  g.setAttribute("class","wound");
+  g.innerHTML = `<circle cx="${loc.x.toFixed(1)}" cy="${loc.y.toFixed(1)}" r="${r1}" fill="#a30f18" stroke="#67040d" stroke-width="1.5"/><ellipse cx="${loc.x.toFixed(1)}" cy="${(loc.y+r1+4).toFixed(1)}" rx="${(r1*0.55).toFixed(1)}" ry="${(r1*0.9).toFixed(1)}" fill="#b91c1c" opacity=".75"/>`;
+  parent.appendChild(g);
+  const existing = parent.querySelectorAll(".wound");
+  if(existing.length > 10) existing[0].remove();
+}
+async function doStabAt(cx, cy, part, speedBonus){
+  if(!M || M.dead || actionBusy) return;
+  actionBusy = true; renderControls();
+  const w = WEAPONS[S.equipped];
+  const sr = stageEl.getBoundingClientRect();
+  const sw = $("stabWeapon");
+  sw.innerHTML = weaponModelSVG(S.equipped);
+  sw.classList.remove("hidden");
+  sw.style.left = (cx-sr.left)+"px"; sw.style.top = (cy-sr.top)+"px";
+  sw.style.transform = `translate(-50%,-35%) rotate(${rand(-55,-15)}deg) scale(1.18)`;
+  sfx.click();
+  await sleep(150);
+  const r = weaponRange(S.equipped);
+  let dmg = rand(r[0], r[1]);
+  const crit = Math.random() < (w.crit||0.15) + (speedBonus||0);
+  if(crit) dmg = Math.round(dmg*1.8);
+  addWoundAt(cx, cy, part);
+  applyDamageToMonkey(dmg);
+  monkeyHitFx();
+  if(w.id==="chainsaw"){ sfx.chainsaw(); stageShake(); } else if(crit){ sfx.bigHit(); } else sfx.hit();
+  const fx = cx-sr.left, fy = cy-sr.top;
+  floater(`${crit?"STAB CRIT ":"STAB "}-${dmg}`, fx, fy-24, crit?"#fde047":"#fff");
+  burstAt(fx, fy, ["🩸","●","💥"], crit?14:9);
+  addPool(crit?10:6);
+  if(part.kind==="head") headImpulse(14);
+  limbFlail(8);
+  const partName = part.kind==="head" ? "HEAD" : part.kind==="arm" ? (part.side==="L"?"left arm":"right arm") : "body";
+  log(`🗡️ Your <b>${w.name}</b> STABS his ${partName} for <b>${dmg}</b>${crit?" — CRITICAL!":""}${speedBonus>=0.3?" (weapon flung at full speed!)":""}`, crit?"gold":"");
+  await sleep(200);
+  sw.classList.add("hidden");
+  sw.style.transform = "";
+  if(w.recoil && Math.random()<0.5){
+    const rec = rand(3,7); S.playerHP -= rec;
+    log(`💣 Cannon recoil bonks YOU for ${rec} HP. Worth it.`, "bad");
+    if(S.playerHP<=0){ S.playerHP=0; renderHUD(); actionBusy=false; playerDies(); return; }
+  }
+  if(M.hp <= 0){
+    actionBusy = false;
+    const cause = (part.kind==="head" && speedBonus>=0.45) ? "head" : "slain";
+    await killMonkey(cause);
+    renderControls();
+    return;
+  }
+  if(w.stun && Math.random() < w.stun){
+    setExpression("dizzy");
+    say("*stars circling* …so… dizzy…", "dizzy");
+    log(`⭐ BONKED! ${M.name} is <b>STUNNED</b> and skips its attack!`, "good");
+    sfx.pop();
+    await sleep(650);
+    if(M && !M.dead) setExpression("scared");
+    actionBusy=false; renderControls(); return;
+  }
+  if(part.kind==="arm" && M.arms[part.side] && Math.random()*100 < w.rip/3.2){
+    log(`😱 The stab tore his ${part.side==="L"?"left":"right"} arm clean off!!`, "bad");
+    const died = await ripArmSuccess(part.side);
+    if(died || !M || M.dead){ actionBusy=false; renderControls(); return; }
+  }else{
+    hurtLine();
+  }
+  await postActionTurn(false);
+  actionBusy=false; renderControls();
+}
 async function doAttack(){
   if(!M || M.dead || actionBusy) return;
   actionBusy = true; renderControls();
@@ -2107,7 +2358,7 @@ $("resetBtn").addEventListener("click", ()=>{
   }
 });
 /* ---- first-person grab & drag-to-rip ---- */
-let dragState = null, suppressClick = false;
+let dragState = null, suppressClick = false, weaponDrag = null;
 monkeyWrap.addEventListener("pointerdown", e=>{
   if(!M || M.dead || actionBusy || summonOpen) return;
   ensureAudio();
@@ -2115,9 +2366,37 @@ monkeyWrap.addEventListener("pointerdown", e=>{
   const headEl = e.target.closest(".mhead");
   const type = armEl ? "arm" : headEl ? "head" : "body";
   const side = armEl ? armEl.dataset.arm : null;
+  if(type === "arm"){
+    // grab the arm itself: dangle/wave him by it, pull to cheese-snap it off
+    releaseMonkey();
+    const sr = stageEl.getBoundingClientRect();
+    let homeWrist = {x:e.clientX-sr.left, y:e.clientY-sr.top};
+    try{
+      const svgEl = physEl && physEl.querySelector("svg");
+      if(svgEl){
+        const pt = svgEl.createSVGPoint();
+        if(side==="L"){ pt.x=82; pt.y=452; }else{ pt.x=316; pt.y=446; }
+        const sp = pt.matrixTransform(svgEl.getScreenCTM());
+        homeWrist = {x: sp.x-sr.left, y: sp.y-sr.top};
+      }
+    }catch(err){}
+    holdArm = {side, clientX:e.clientX, clientY:e.clientY,
+      cx:e.clientX-sr.left, cy:e.clientY-sr.top, sx:e.clientX-sr.left, sy:e.clientY-sr.top,
+      lx:e.clientX, ly:e.clientY, lt:performance.now(), t0:performance.now(), vx:0, vy:0,
+      homeWrist, startPhys:{x:phys?phys.x:0, y:phys?phys.y:0},
+      cheese:0.8, said1:false, said2:false, snapping:false};
+    $("tearMeter").classList.remove("hidden");
+    $("tearLabel").textContent = `🧀 GRABBED HIS ${side==="L"?"LEFT":"RIGHT"} ARM — wave him around, pull to rip!`;
+    $("tearFill").style.width = "0%";
+    stageEl.classList.add("dragging");
+    monkeyWrap.style.cursor = "grabbing";
+    setExpression("scared");
+    e.preventDefault();
+    return;
+  }
   instantCatch();
   dragState = {x:e.clientX, y:e.clientY, dx:0, dy:0, type, side,
-    sx: phys?phys.x:0, sy: phys?phys.y:0, lx:e.clientX, ly:e.clientY, lt:performance.now(), vx:0, vy:0};
+    sx: phys?phys.x:0, sy: phys?phys.y:0, lx:e.clientX, ly:e.clientY, lt:performance.now(), t0:performance.now(), vx:0, vy:0};
   suppressClick = false;
   $("tearMeter").classList.remove("hidden");
   $("tearLabel").textContent = type==="arm" ? `DRAG HIS ${side==="L"?"LEFT":"RIGHT"} ARM OFF! 💥` : type==="head" ? "DRAG HIS HEAD OFF! 💥" : "YANK HIM! 💥";
@@ -2127,6 +2406,25 @@ monkeyWrap.addEventListener("pointerdown", e=>{
   e.preventDefault();
 });
 window.addEventListener("pointermove", e=>{
+  if(holdArm){
+    const sr = stageEl.getBoundingClientRect();
+    const now = performance.now(), dtms = Math.max(1, now - holdArm.lt);
+    holdArm.vx = clamp((e.clientX - holdArm.lx)/dtms*16.7, -30, 30);
+    holdArm.vy = clamp((e.clientY - holdArm.ly)/dtms*16.7, -30, 30);
+    holdArm.lx = e.clientX; holdArm.ly = e.clientY; holdArm.lt = now;
+    holdArm.clientX = e.clientX; holdArm.clientY = e.clientY;
+    holdArm.cx = e.clientX - sr.left; holdArm.cy = e.clientY - sr.top;
+    suppressClick = true;
+    return;
+  }
+  if(weaponDrag){
+    const now2 = performance.now(), dt2 = Math.max(1, now2 - weaponDrag.lt);
+    weaponDrag.vx = clamp((e.clientX - weaponDrag.lx)/dt2*16.7, -40, 40);
+    weaponDrag.vy = clamp((e.clientY - weaponDrag.ly)/dt2*16.7, -40, 40);
+    weaponDrag.lx = e.clientX; weaponDrag.ly = e.clientY; weaponDrag.lt = now2;
+    moveStabGhost(e.clientX, e.clientY);
+    return;
+  }
   if(!dragState) return;
   dragState.dx = e.clientX - dragState.x;
   dragState.dy = e.clientY - dragState.y;
@@ -2139,6 +2437,49 @@ window.addEventListener("pointermove", e=>{
   $("tearFill").style.width = clamp(dist/threshold*100, 0, 100) + "%";
   if(dist > 14) suppressClick = true;
 });
+async function endArmHold(){
+  const h = holdArm; holdArm = null;
+  stageEl.classList.remove("dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.style.cursor = "";
+  const heldMs = performance.now() - h.t0;
+  const moved = Math.hypot(h.cx-h.sx, h.cy-h.sy);
+  if(heldMs < 220 && moved < 24){
+    clearCheese();
+    doStabAt(h.clientX, h.clientY, {kind:"arm", side:h.side}, 0);
+    return;
+  }
+  if(h.cheese >= 1.30){
+    clearCheese();
+    actionBusy = true; renderControls();
+    sfx.rip(); sfx.scream();
+    const c = centerOf(monkeyWrap);
+    floater("🧀 SNAP!", c.x, c.y-70, "#fde047");
+    floater("ARM RIPPED OFF!", c.x, c.y-35, "#fca5a5");
+    burstAt(c.x, c.y, ["🩸","🧀","●"], 16);
+    stageShake();
+    limbFlail(14);
+    log(`🧀 <b>CHEESE PULL!</b> You stretched his ${h.side==="L"?"left":"right"} arm until it <b>SNAPPED</b> clean off!`, "bad");
+    const died = await ripArmSuccess(h.side);
+    if(!died && M && !M.dead){
+      await sleep(500);
+      if(M && !M.dead && !M.caught) await monkeyTurn(false);
+    }
+    actionBusy = false; renderControls();
+    return;
+  }
+  clearCheese();
+  limbFlail(8);
+  if(phys) phys.vx += h.vx*0.3;
+  if(heldMs > 500) say("PUT ME DOWN BY THE ARM?! …Ow ow ow my shoulder…", "hurt");
+}
+function cancelArmHold(){
+  holdArm = null;
+  stageEl.classList.remove("dragging");
+  $("tearMeter").classList.add("hidden");
+  monkeyWrap.style.cursor = "";
+  clearCheese();
+}
 function endDrag(doAction){
   if(!dragState) return;
   const d = dragState; dragState = null;
@@ -2149,6 +2490,11 @@ function endDrag(doAction){
   const dist = Math.hypot(d.dx, d.dy);
   const threshold = Math.max(90, stageEl.offsetWidth*0.11);
   if(dist < threshold*0.65){
+    if(performance.now() - d.t0 < 230){
+      const part = d.type==="arm" ? {kind:"arm", side:d.side} : d.type==="head" ? {kind:"head"} : {kind:"body"};
+      doStabAt(d.x, d.y, part, 0);
+      return;
+    }
     if(d.type === "body") releaseMonkey(); // just dropped him — gravity takes over
     return;
   }
@@ -2164,8 +2510,21 @@ function endDrag(doAction){
     say("WAAAAAH—!!", "scream");
   }
 }
-window.addEventListener("pointerup", ()=>endDrag(true));
-window.addEventListener("pointercancel", ()=>endDrag(false));
+window.addEventListener("pointerup", e=>{
+  if(weaponDrag){
+    const wd = weaponDrag; weaponDrag = null;
+    $("stabWeapon").classList.add("hidden");
+    const r = monkeyWrap.getBoundingClientRect();
+    if(e.clientX >= r.left-8 && e.clientX <= r.right+8 && e.clientY >= r.top-8 && e.clientY <= r.bottom+8){
+      const speed = clamp(Math.hypot(wd.vx, wd.vy)/55, 0, 0.6);
+      doStabAt(e.clientX, e.clientY, partFromPoint(e.clientX, e.clientY), speed);
+    }
+    return;
+  }
+  if(holdArm){ endArmHold(); return; }
+  endDrag(true);
+});
+window.addEventListener("pointercancel", ()=>{ if(holdArm) cancelArmHold(); endDrag(false); });
 monkeyWrap.addEventListener("click", e=>{
   if(suppressClick){ suppressClick = false; return; }
   if(!M || M.dead || actionBusy) return;
@@ -2175,6 +2534,21 @@ monkeyWrap.addEventListener("click", e=>{
   if(armEl) say(`Don't touch the ${armEl.dataset.arm==="L"?"LEFT":"RIGHT"} arm!! Drag it off and I'll— I'll—!!`, "scared");
   else if(headEl) say(pick((LINES[M.personality]||LINES.Coward).preHead), "scream");
   else if(Math.random() < 0.5) say(pick(EXTRA_LINES.struggle), "scared");
+});
+/* drag your equipped weapon onto him to stab */
+function moveStabGhost(cx, cy){
+  const sw = $("stabWeapon"), sr = stageEl.getBoundingClientRect();
+  sw.style.left = (cx-sr.left)+"px"; sw.style.top = (cy-sr.top)+"px";
+}
+$("weaponBadge").addEventListener("pointerdown", e=>{
+  if(!M || M.dead || actionBusy || summonOpen) return;
+  ensureAudio();
+  weaponDrag = {lx:e.clientX, ly:e.clientY, lt:performance.now(), vx:0, vy:0};
+  const sw = $("stabWeapon");
+  sw.innerHTML = weaponModelSVG(S.equipped);
+  sw.classList.remove("hidden");
+  moveStabGhost(e.clientX, e.clientY);
+  e.preventDefault();
 });
 document.addEventListener("keydown", e=>{
   if(e.code==="Space"){
